@@ -35,6 +35,10 @@ Open [the development server](http://127.0.0.1:5173). Run `npm run compiler` aga
 
 For an installable build, run `npm run build` and `npm run preview`. Open the printed URL and choose **Progress → Save compiler**. Wait for **Ready offline** before disconnecting. Use **Progress → Back up** to move your work between browsers or ports.
 
+## Deploy on Vercel
+
+Import the repository with the project root set to its top-level directory. The checked-in `vercel.json` runs `npm ci` and `bash tools/vercel-build.sh`, then serves `dist/`. The build downloads a pinned .NET 10 SDK, verifies its SHA-512 checksum and compiles the browser runtime before bundling the site. GitHub Actions tests the same build.
+
 ## Contribute
 
 Run `npm test` with Chrome installed after building the compiler. The suite checks the application, offline behavior, lesson examples and practice solutions. See [Contributing](CONTRIBUTING.md) for other browser options.

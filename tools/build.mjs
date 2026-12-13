@@ -1,6 +1,8 @@
 import {build,context} from 'esbuild'
-import {readFileSync,writeFileSync,cpSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,cpSync,mkdirSync,existsSync} from 'node:fs'
 const dev=process.argv.includes('--dev'),outdir=dev?'tmp/dev':'dist'
+// A fresh checkout has no generated runtime. Prepare it before copying public/.
+if(!existsSync('public/runtime/dotnet.js'))await import('./compiler.mjs')
 const options={entryPoints:['src/main.jsx'],bundle:true,loader:{'.md':'text','.woff2':'file'},define:{'import.meta.env.PROD':String(!dev),'process.env.NODE_ENV':'"production"'},outdir,minify:!dev,format:'esm',splitting:true,chunkNames:'chunks/[name]-[hash]',assetNames:'fonts/[name]'}
 mkdirSync(outdir,{recursive:true})
 cpSync('public',outdir,{recursive:true})
