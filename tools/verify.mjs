@@ -22,22 +22,25 @@ async function replace(src){
 }
 const output=text=>page.locator('.console').getByText(text,{exact:false}).first().waitFor()
 const nav=page.getByRole('navigation',{name:'Main'})
+const support=page.getByRole('region',{name:'Support SharpTrail'})
 async function verifySupport(){
  const links={
   'GitHub Sponsors':'https://github.com/sponsors/anubhav-n-mishra',
   'Buy Me a Coffee':'https://buymeacoffee.com/anubhav_mishra'
  }
  for(const [name,href] of Object.entries(links)){
-  const link=nav.getByRole('link',{name,exact:true})
-  assert(await link.isVisible())
-  assert.equal(await link.getAttribute('href'),href)
-  assert.equal(await link.getAttribute('target'),'_blank')
-  assert.match(await link.getAttribute('rel'),/noopener/)
+  for(const area of [nav,support]){
+   const link=area.getByRole('link',{name,exact:true})
+   assert(await link.isVisible())
+   assert.equal(await link.getAttribute('href'),href)
+   assert.equal(await link.getAttribute('target'),'_blank')
+   assert.match(await link.getAttribute('rel'),/noopener/)
+  }
  }
- for(const img of await nav.locator('img:visible').all()){
+ for(const img of await page.locator('nav img:visible, .funding img').all()){
   await img.evaluate(el=>el.decode())
  }
- assert.equal(await page.getByRole('link',{name:'Contribute on GitHub'}).getAttribute('href'),'https://github.com/anubhav-n-mishra/sharpTrail')
+ assert.equal(await support.getByRole('link',{name:'Contribute on GitHub'}).getAttribute('href'),'https://github.com/anubhav-n-mishra/sharpTrail')
 }
 async function checkDock(){
  const items=await nav.getByRole('link').all()
@@ -169,7 +172,8 @@ try{
  await page.locator('.stageHead[aria-expanded=true]').filter({hasText:'STAGE 16'}).waitFor()
  await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
  await checkDock()
- assert((await page.locator('.contribute').boundingBox()).y+24 < (await nav.boundingBox()).y)
+ const card=await support.boundingBox()
+ assert(card.y+card.height < (await nav.boundingBox()).y)
  await nav.getByRole('link',{name:'Learn',exact:true}).click()
  assert.equal(await page.evaluate(()=>scrollY),0)
  await press('Dark mode')

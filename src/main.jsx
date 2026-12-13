@@ -99,7 +99,15 @@ function Home(){
  </div><aside><Overview/><a className="card shortcut" href="#playground"><span className="tile"><SquareTerminal/></span><span className="grow"><b>Open playground</b><small>Try a C# idea in your browser</small></span><ArrowUpRight/></a>
  <a className="card shortcut" href="#practice"><span className="tile c1"><Target/></span><span className="grow"><b>Practice problems</b><small>{s.solved.length} of 18 solved</small></span><ChevronRight/></a>
  <a className="card shortcut" href="#projects"><span className="tile c2"><FolderCode/></span><span className="grow"><b>Portfolio projects</b><small>Six projects and a capstone</small></span><ChevronRight/></a>
- <a className="contribute" href="https://github.com/anubhav-n-mishra/sharpTrail" target="_blank" rel="noopener noreferrer">Contribute on GitHub <ArrowUpRight/></a>
+ <section className="card panel support" aria-labelledby="support-title">
+   <h3 id="support-title">Support SharpTrail</h3>
+   <p>SharpTrail is free and open source. Help Anubhav Mishra build more C# lessons and tools.</p>
+   <div className="funding">
+     <a href="https://github.com/sponsors/anubhav-n-mishra" target="_blank" rel="noopener noreferrer"><img src="/github-sponsors.svg" alt="GitHub Sponsors"/></a>
+     <a href="https://buymeacoffee.com/anubhav_mishra" target="_blank" rel="noopener noreferrer"><img src="/bmc-button.svg" alt="Buy Me a Coffee"/></a>
+   </div>
+   <a className="ref" href="https://github.com/anubhav-n-mishra/sharpTrail" target="_blank" rel="noopener noreferrer">Contribute on GitHub <ArrowUpRight/></a>
+ </section>
  </aside></div></>
 }
 function minutes(l){return 5+l.idx+Math.floor(l.code.length/40)}

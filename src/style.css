@@ -62,7 +62,14 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
   outline:2px solid var(--purple);
   outline-offset:-2px;
 }
-.contribute{display:flex;margin:20px auto;color:var(--muted);font-size:14px}
+.support p{font-size:14px;margin:8px 0 16px}
+.funding{display:flex;gap:10px;max-width:360px}
+.funding a{flex:1;min-width:0;border-radius:8px}
+.funding img{width:100%;height:auto;display:block}
+.funding a:hover{box-shadow:0 3px 10px #17093d24;transform:translateY(-1px)}
+@media(min-width:651px) and (max-width:900px){
+  .dashboard aside .support{grid-column:1 / -1}
+}
 @media(max-width:1299px){
   nav .badge{display:none}
   nav .donate{width:44px}
@@ -159,7 +166,6 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
     padding-top:env(safe-area-inset-top);
     padding-bottom:var(--safe-bottom);
   }
-  .contribute{align-self:center}
   .editBar button,.runBar button{min-height:36px;min-width:36px}
   .fileTabs button,.consoleTabs button{min-height:42px}
   .console textarea,dialog input,article textarea{font-size:16px}
