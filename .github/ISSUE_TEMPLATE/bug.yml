@@ -1,0 +1,29 @@
+name: Bug or lesson correction
+description: Report a problem in the app, a lesson or a practice case.
+body:
+  - type: markdown
+    attributes:
+      value: Please omit private code and progress backups. See the [security policy](https://github.com/anubhav-n-mishra/sharpTrail/blob/main/SECURITY.md) for sensitive concerns.
+  - type: input
+    id: location
+    attributes:
+      label: Page, lesson or practice problem
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the smallest relevant code and input.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and online or offline mode

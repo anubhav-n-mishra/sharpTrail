@@ -1,0 +1,16 @@
+name: Feature or lesson idea
+description: Suggest an improvement to SharpTrail.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is difficult to learn or do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      description: An example exercise or workflow helps.
+    validations:
+      required: true

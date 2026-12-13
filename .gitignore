@@ -1,0 +1,13 @@
+node_modules/
+tmp/
+dist/
+compiler/bin/
+compiler/obj/
+public/runtime/
+*.log
+.env
+.env.*
+.vs/
+.idea/
+*.user
+.DS_Store

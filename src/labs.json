@@ -1,0 +1,722 @@
+[
+  {
+    "explain": "C# is the language you write. The compiler checks your instructions and turns them into an assembly. The .NET runtime executes that assembly. Here, WriteLine is a method on the Console class. Quotation marks tell C# that the words inside are text.",
+    "code": "Console.WriteLine(\"Hello, C#!\");",
+    "answer": "Hello, C#!",
+    "wrong": "\"Hello, C#!\"",
+    "exercise": "Print your name on a second line. Remove one quote, read the diagnostic, then repair it.",
+    "input": ""
+  },
+  {
+    "explain": "A console project starts in Program.cs. A build checks your code without running it. Run executes the program from the beginning. Each WriteLine finishes its own line, while Write leaves the cursor in place.",
+    "code": "Console.Write(\"Sharp\");\nConsole.WriteLine(\"Trail\");",
+    "answer": "SharpTrail",
+    "wrong": "Sharp Trail",
+    "exercise": "Insert a space between the words. Try Build before Run and compare the output.",
+    "input": ""
+  },
+  {
+    "explain": "An identifier gives a value a name. A statement usually ends in a semicolon. C# distinguishes upper and lower case. Text following two slashes is a comment and never executes.",
+    "code": "string language = \"C#\";\n// language = \"Rust\";\nConsole.WriteLine(language);",
+    "answer": "C#",
+    "wrong": "Rust",
+    "exercise": "Uncomment the middle line. Then change just one occurrence of language to Language.",
+    "input": ""
+  },
+  {
+    "explain": "ReadLine takes one line from the input box. An empty line is a string with no characters. Exhausted input returns null. The ?? operator supplies a fallback only for null.",
+    "code": "string name = Console.ReadLine() ?? \"friend\";\nConsole.WriteLine($\"Hi, {name}!\");",
+    "answer": "Hi, Ada!",
+    "wrong": "Hi, friend!",
+    "exercise": "Replace Ada in Input. Then clear the box entirely and run again.",
+    "input": "Ada"
+  },
+  {
+    "explain": "A program can compile and still behave incorrectly. Print a value just before the line you suspect. Compare what the program has with what your rule requires. Keep a working commit before experimenting.",
+    "code": "int seats = 4;\nseats = seats - 1;\nConsole.WriteLine(seats);",
+    "answer": "3",
+    "wrong": "4",
+    "exercise": "Print seats before the subtraction. Change the booking to two seats and verify the final count.",
+    "input": ""
+  },
+  {
+    "explain": "The compiler infers a fixed type for var from the initial expression. The m suffix chooses decimal. Use it for base-ten calculations and choose an explicit rounding rule when you format money.",
+    "code": "var price = 12.50m;\nint count = 3;\nConsole.WriteLine($\"{price * count:F2}\");",
+    "answer": "37.50",
+    "wrong": "12.5012.5012.50",
+    "exercise": "Make the price a constant. Try assigning a word to count and inspect the compiler message.",
+    "input": ""
+  },
+  {
+    "explain": "Division looks at its operands first. With two int values the fraction disappears before assignment to decimal. Cast one operand before dividing to preserve the fraction.",
+    "code": "int total = 2 + 3;\nint count = 2;\ndecimal mean = total / count;\nConsole.WriteLine(mean);",
+    "answer": "2",
+    "wrong": "2.5",
+    "exercise": "Cast total to decimal before the slash. Predict the difference when you cast the entire expression instead.",
+    "input": ""
+  },
+  {
+    "explain": "Interpolation evaluates expressions between braces. A format after the colon changes how the value appears without changing the number itself. F2 shows two decimal places.",
+    "code": "decimal amount = 7.5m;\nConsole.WriteLine($\"Due {amount:F2}\");",
+    "answer": "Due 7.50",
+    "wrong": "Due 7.5",
+    "exercise": "Show three decimal places. Print the original amount on the next line.",
+    "input": ""
+  },
+  {
+    "explain": "A threshold can include or exclude its boundary. The ternary operator picks one of two expressions. Only the selected branch runs.",
+    "code": "int total = 100;\nConsole.WriteLine(total >= 100 ? \"Save\" : \"Full\");",
+    "answer": "Save",
+    "wrong": "Full",
+    "exercise": "Test 99 and 101. Replace >= with > and find the one input that changes.",
+    "input": ""
+  },
+  {
+    "explain": "A nullable reference can represent absence. The ?. operator skips member access on null. An empty string is still a string and has length zero.",
+    "code": "string? note = null;\nConsole.WriteLine(note?.Length ?? -1);",
+    "answer": "-1",
+    "wrong": "0",
+    "exercise": "Replace null with an empty string. Compare that result with a single space.",
+    "input": ""
+  },
+  {
+    "explain": "Start with the initial counter. Check the condition before each pass and run the increment after the body. The strict upper bound excludes the last number.",
+    "code": "for (int i = 1; i < 4; i++)\n{\n    Console.Write(i);\n}",
+    "answer": "123",
+    "wrong": "1234",
+    "exercise": "Count backward from 5 to 1. Make sure the counter moves toward the stopping point.",
+    "input": ""
+  },
+  {
+    "explain": "Array indices start at zero. A caret counts from the end so ^1 selects the last element. A range excludes its upper boundary.",
+    "code": "int[] marks = [4, 8, 12, 16];\nConsole.WriteLine(marks[1..^1].Sum());",
+    "answer": "20",
+    "wrong": "36",
+    "exercise": "Print the final element and the first two elements separately.",
+    "input": ""
+  },
+  {
+    "explain": "A method names a calculation. Each call binds arguments to parameters, then returns a value to the caller. Pure calculations are easy to test with several inputs.",
+    "code": "int Total(int count, int price = 5) => count * price;\nConsole.WriteLine(Total(3));",
+    "answer": "15",
+    "wrong": "3",
+    "exercise": "Override the optional price with 7. Reject a negative count.",
+    "input": ""
+  },
+  {
+    "explain": "Passing a list by value copies its reference. Both variables point to the same list until one variable is reassigned. Adding an item mutates that shared list.",
+    "code": "var names = new List<string>();\nAdd(names);\nConsole.WriteLine(names.Count);\nvoid Add(List<string> items) {\n    items.Add(\"Mina\");\n    items = new();\n}",
+    "answer": "1",
+    "wrong": "0",
+    "exercise": "Move the reassignment above Add inside the method. Draw both references.",
+    "input": ""
+  },
+  {
+    "explain": "TryParse represents expected invalid input with a boolean. Use exceptions for failures the caller cannot handle as a normal result. Catch specific exceptions at a boundary where recovery is possible.",
+    "code": "string input = \"3x\";\nConsole.WriteLine(int.TryParse(input, out int n) ? n : -1);",
+    "answer": "-1",
+    "wrong": "3",
+    "exercise": "Try 0, a negative value and a number outside the int range.",
+    "input": ""
+  },
+  {
+    "explain": "A private setter forces callers through the public operation. The guard prevents duplicate borrowing even if callers invoke the method twice.",
+    "code": "var copy = new Book();\ncopy.Borrow();\ncopy.Borrow();\nConsole.WriteLine(copy.Loans);\nclass Book {\n    public int Loans { get; private set; }\n    public void Borrow() { if (Loans == 0) Loans++; }\n}",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Add a Return operation and protect against a second return.",
+    "input": ""
+  },
+  {
+    "explain": "A constructor can reject impossible values before a usable object exists. A primary constructor puts the parameter list on the type declaration.",
+    "code": "Console.WriteLine(new Loan(7).Days);\nclass Loan(int days) {\n    public int Days { get; } = days > 0 ? days : throw new ArgumentException();\n}",
+    "answer": "7",
+    "wrong": "0",
+    "exercise": "Try zero days. Catch the specific error and display a helpful message.",
+    "input": ""
+  },
+  {
+    "explain": "Records compare their components by default. Two distinct reference objects can still be equal by value. A with-expression makes a shallow copy.",
+    "code": "var a = new Ticket(4);\nvar b = a with { };\nConsole.WriteLine(a == b);\nrecord Ticket(int Id);",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Compare ReferenceEquals and then change Id in the copy.",
+    "input": ""
+  },
+  {
+    "explain": "An interface defines a contract. The concrete object decides which implementation runs even when a variable uses the interface type.",
+    "code": "IPolicy policy = new Student();\nConsole.WriteLine(policy.Days());\ninterface IPolicy { int Days(); }\nclass Student : IPolicy { public int Days() => 14; }",
+    "answer": "14",
+    "wrong": "0",
+    "exercise": "Add a Staff policy with a 28-day term and switch the assigned instance.",
+    "input": ""
+  },
+  {
+    "explain": "Patterns describe shapes or ranges. A switch expression chooses the first matching arm. The discard catches every remaining value.",
+    "code": "int days = 0;\nConsole.WriteLine(days switch {\n    < 0 => \"Late\", 0 => \"Today\", _ => \"Upcoming\"\n});",
+    "answer": "Today",
+    "wrong": "Late",
+    "exercise": "Add a Tomorrow case. Test each boundary.",
+    "input": ""
+  },
+  {
+    "explain": "A type parameter preserves the relationship between input and output without casting to object. The compiler infers T from the array you pass.",
+    "code": "T First<T>(T[] items) => items[0];\nConsole.WriteLine(First(new[] { 7, 2 }));",
+    "answer": "7",
+    "wrong": "2",
+    "exercise": "Call First with strings and define how to handle an empty array.",
+    "input": ""
+  },
+  {
+    "explain": "A set keeps at most one item per equality key. Add returns false for an existing key. A list would allow both copies.",
+    "code": "var seen = new HashSet<string> { \"A\", \"B\" };\nConsole.WriteLine(seen.Add(\"A\"));",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Compare a queue and a set for handling duplicate orders.",
+    "input": ""
+  },
+  {
+    "explain": "An explicit comparer determines when two keys represent the same item. Choose ordinal rules for machine identifiers unless the domain specifies otherwise.",
+    "code": "var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);\nids.Add(\"SKU\");\nids.Add(\"sku\");\nConsole.WriteLine(ids.Count);",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Use the case-sensitive ordinal comparer.",
+    "input": ""
+  },
+  {
+    "explain": "A single scan plus a set trades memory for fast membership checks. Stop as soon as insertion reports a duplicate.",
+    "code": "var seen = new HashSet<int>();\nforeach (int n in new[] {3, 5, 5, 3})\n    if (!seen.Add(n)) { Console.Write(n); break; }",
+    "answer": "5",
+    "wrong": "3",
+    "exercise": "Report all distinct repeated numbers in discovery order.",
+    "input": ""
+  },
+  {
+    "explain": "Breadth-first search processes earlier discoveries first. A queue preserves that order. Add a visited set when a node can lead back to an earlier node.",
+    "code": "var q = new Queue<int>();\nq.Enqueue(1);\nq.Enqueue(2);\nConsole.WriteLine(q.Dequeue());",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Replace the queue with a stack. Compare traversal order.",
+    "input": ""
+  },
+  {
+    "explain": "A lambda can capture a variable. It observes the variable when invoked, so updating that variable changes a later calculation.",
+    "code": "int rate = 2;\nFunc<int,int> cost = n => n * rate;\nrate = 3;\nConsole.WriteLine(cost(4));",
+    "answer": "12",
+    "wrong": "8",
+    "exercise": "Capture a separate snapshot before changing rate.",
+    "input": ""
+  },
+  {
+    "explain": "A publisher raises an event. A subscriber registers a handler and can remove that same handler to stop receiving events.",
+    "code": "var bell = new Bell();\nbell.Ring += Print;\nbell.Sound();\nbell.Ring -= Print;\nbell.Sound();\nvoid Print() => Console.Write(\"Ding\");\nclass Bell {\n    public event Action? Ring;\n    public void Sound() => Ring?.Invoke();\n}",
+    "answer": "Ding",
+    "wrong": "DingDing",
+    "exercise": "Register two different handlers. Unsubscribe just one.",
+    "input": ""
+  },
+  {
+    "explain": "A deferred query reads its source when enumerated. ToList captures the values at that moment. Later changes to the source can affect a fresh enumeration.",
+    "code": "var scores = new List<int> { 1, 2 };\nvar high = scores.Where(n => n > 1);\nscores.Add(3);\nConsole.WriteLine(high.Count());",
+    "answer": "2",
+    "wrong": "1",
+    "exercise": "Materialize high before adding the third score.",
+    "input": ""
+  },
+  {
+    "explain": "Where filters, Select transforms and Sum reduces a sequence to a single value. Read the chain one step at a time.",
+    "code": "int[] values = [1, 2, 3, 4];\nConsole.WriteLine(values.Where(x => x % 2 == 0)\n    .Select(x => x * x).Sum());",
+    "answer": "20",
+    "wrong": "10",
+    "exercise": "Compute the sum of squares of odd numbers.",
+    "input": ""
+  },
+  {
+    "explain": "An expression tree stores a description of code. A query provider can inspect it and translate supported operations. A compiled delegate directly performs the operation.",
+    "code": "using System.Linq.Expressions;\nExpression<Func<int,bool>> test = x => x > 2;\nConsole.WriteLine(test.Body.NodeType);",
+    "answer": "GreaterThan",
+    "wrong": "True",
+    "exercise": "Compile the expression and call it with 1 and 3.",
+    "input": ""
+  },
+  {
+    "explain": "A reader consumes text one line at a time. A using declaration disposes it when the scope exits. StringReader makes a reliable stand-in for a text file in tests.",
+    "code": "using var reader = new StringReader(\"red\\nblue\");\nreader.ReadLine();\nConsole.WriteLine(reader.ReadLine());",
+    "answer": "blue",
+    "wrong": "red",
+    "exercise": "Read one more line. Supply a fallback for end of input.",
+    "input": ""
+  },
+  {
+    "explain": "JSON uses property names to describe values. Serialize an object, inspect the wire format and validate the data after reading it back.",
+    "code": "using System.Text.Json;\nvar text = JsonSerializer.Serialize(new { Id = 7 });\nConsole.WriteLine(text);",
+    "answer": "{\"Id\":7}",
+    "wrong": "{Id:7}",
+    "exercise": "Set a camel-case naming policy and check the property name.",
+    "input": ""
+  },
+  {
+    "explain": "A due date is a calendar day. Compare it with a supplied business date to make the rule deterministic. Time zones matter when converting an instant into that date.",
+    "code": "var today = new DateOnly(2026,12,13);\nvar due = today.AddDays(-1);\nConsole.WriteLine(due < today);",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Set due to today. Decide whether the borrower is late.",
+    "input": ""
+  },
+  {
+    "explain": "Trim removes surrounding whitespace. Empty fields need an explicit policy. Splitting on commas alone cannot handle quoted CSV data.",
+    "code": "var fields = \"A,, B\".Split(',', StringSplitOptions.TrimEntries);\nConsole.WriteLine(fields.Length);",
+    "answer": "3",
+    "wrong": "2",
+    "exercise": "Remove empty entries and compare the count.",
+    "input": ""
+  },
+  {
+    "explain": "Validate a candidate before replacing the last known good state. Preserve a usable copy when parsing fails.",
+    "code": "int saved = 42;\nif (int.TryParse(\"broken\", out var next)) saved = next;\nConsole.WriteLine(saved);",
+    "answer": "42",
+    "wrong": "0",
+    "exercise": "Reject a negative candidate even when parsing succeeds.",
+    "input": ""
+  },
+  {
+    "explain": "An async method runs until it needs to suspend. Await the returned task before using its result. A completed task may continue immediately.",
+    "code": "async Task<int> ReadAsync() {\n    await Task.Delay(1);\n    return 6;\n}\nConsole.WriteLine(await ReadAsync());",
+    "answer": "6",
+    "wrong": "0",
+    "exercise": "Add a write before and after the delay and follow the order.",
+    "input": ""
+  },
+  {
+    "explain": "WhenAll gathers results in input order. Completion order may differ. Observe failures and propagate cancellation to each operation.",
+    "code": "var jobs = new[] { Task.FromResult(8), Task.FromResult(3) };\nvar results = await Task.WhenAll(jobs);\nConsole.WriteLine(results[0]);",
+    "answer": "8",
+    "wrong": "3",
+    "exercise": "Reverse the task order and check the result.",
+    "input": ""
+  },
+  {
+    "explain": "An atomic increment combines the read, change and write. Protect larger invariants with a suitable synchronization boundary. This browser example runs sequentially.",
+    "code": "int count = 0;\nInterlocked.Increment(ref count);\nConsole.WriteLine(Interlocked.Increment(ref count));",
+    "answer": "2",
+    "wrong": "1",
+    "exercise": "Compare the returned value with the final counter.",
+    "input": ""
+  },
+  {
+    "explain": "A bounded channel can refuse immediate writes when full. Waiting asynchronously for space lets a slower consumer control the pace.",
+    "code": "using System.Threading.Channels;\nvar items = Channel.CreateBounded<int>(1);\nitems.Writer.TryWrite(4);\nConsole.WriteLine(items.Writer.TryWrite(5));",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Read the first value before writing the second.",
+    "input": ""
+  },
+  {
+    "explain": "Batching limits how much work a caller schedules at once. Chunk splits a sequence into groups and keeps a shorter final group. Measure actual parallel work on a desktop runtime.",
+    "code": "var batches = Enumerable.Range(1, 10).Chunk(4);\nConsole.WriteLine(batches.Last().Length);",
+    "answer": "2",
+    "wrong": "4",
+    "exercise": "Determine the total number of batches.",
+    "input": ""
+  },
+  {
+    "explain": "Extension methods let a static helper read like an instance method. The compiler resolves the call from the receiver type and visible extensions.",
+    "code": "Console.WriteLine(5.DoubleIt());\nstatic class Numbers {\n    public static int DoubleIt(this int n) => n * 2;\n}",
+    "answer": "10",
+    "wrong": "5",
+    "exercise": "Write an extension for checking even numbers.",
+    "input": ""
+  },
+  {
+    "explain": "Reflection inspects types at runtime. nameof captures a name at compile time and can follow symbol renames.",
+    "code": "var property = typeof(string).GetProperty(nameof(string.Length));\nConsole.WriteLine(property?.PropertyType.Name);",
+    "answer": "Int32",
+    "wrong": "String",
+    "exercise": "Inspect the Name property of the reflected member.",
+    "input": ""
+  },
+  {
+    "explain": "Dispose releases a resource at a predictable point. Garbage collection follows reachability on a separate schedule.",
+    "code": "using (var item = new Handle()) Console.Write(\"A\");\nConsole.Write(\"B\");\nclass Handle : IDisposable {\n    public void Dispose() => Console.Write(\"D\");\n}",
+    "answer": "ADB",
+    "wrong": "ABD",
+    "exercise": "Replace the using block with a using declaration.",
+    "input": ""
+  },
+  {
+    "explain": "A span views existing storage. Mutating the view changes the source array. A range applied directly to an array creates a copy.",
+    "code": "int[] values = [1, 2, 3];\nSpan<int> view = values.AsSpan(1);\nview[0] = 9;\nConsole.WriteLine(values[1]);",
+    "answer": "9",
+    "wrong": "2",
+    "exercise": "Use an array slice instead and predict the result.",
+    "input": ""
+  },
+  {
+    "explain": "An application can detect its runtime environment. Native dependencies and deployment settings need validation on the actual target machine.",
+    "code": "Console.WriteLine(OperatingSystem.IsBrowser());",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Export to a desktop project and compare the same expression.",
+    "input": ""
+  },
+  {
+    "explain": "A solution groups projects. Each project produces its own assembly. A reference lets code use public types in another assembly.",
+    "code": "Console.WriteLine(typeof(string).Assembly == typeof(Program).Assembly);",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Export a project. Find its target framework and add a class library locally.",
+    "input": ""
+  },
+  {
+    "explain": "A package version communicates compatibility expectations. Compare version components numerically and review release notes before accepting an upgrade.",
+    "code": "Console.WriteLine(new Version(2,10,0) > new Version(2,9,0));",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Compare versions as strings and explain the pitfall.",
+    "input": ""
+  },
+  {
+    "explain": "Pass a pricing rule into a calculation to isolate the change. This small strategy keeps the caller independent of a particular discount.",
+    "code": "decimal Pay(decimal n, Func<decimal,decimal> discount) => n - discount(n);\nConsole.WriteLine(Pay(50, n => 5));",
+    "answer": "45",
+    "wrong": "55",
+    "exercise": "Supply a ten percent discount rule.",
+    "input": ""
+  },
+  {
+    "explain": "A test captures an expected behavior. A boundary case can expose a bug that ordinary examples miss. Turn the comparison into an assertion in a test project.",
+    "code": "bool Eligible(int total) => total > 100;\nConsole.WriteLine(Eligible(100) == true ? \"Pass\" : \"Fail\");",
+    "answer": "Fail",
+    "wrong": "Pass",
+    "exercise": "Fix the inclusive boundary and add cases for 99 and 101.",
+    "input": ""
+  },
+  {
+    "explain": "A regression test should fail on the broken implementation. Keep it after the fix so a future change cannot silently restore the bug.",
+    "code": "int[] cases = [99, 100, 101];\nConsole.WriteLine(cases.Count(x => (x > 100) != (x >= 100)));",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Identify the exact failing input and write a commit message.",
+    "input": ""
+  },
+  {
+    "explain": "A unique key identifies one row. A composite key can express a rule across two columns. The set here models a unique warehouse and product combination.",
+    "code": "var stock = new HashSet<(int Warehouse,int Product)> { (1,5) };\nConsole.WriteLine(stock.Add((2,5)));",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Repeat the insert for warehouse 1. Write the matching unique constraint locally.",
+    "input": ""
+  },
+  {
+    "explain": "Start with every product to include products with no sales. A group join keeps an empty sequence for an unmatched product. This mirrors a common left-join reporting task.",
+    "code": "int[] products = [1,2];\nint[] sales = [1,1];\nvar counts = products.GroupJoin(sales,p=>p,s=>s,(p,g)=>g.Count());\nConsole.WriteLine(string.Join(\",\",counts));",
+    "answer": "2,0",
+    "wrong": "2",
+    "exercise": "Add a third product with no sales and write the corresponding SQL.",
+    "input": ""
+  },
+  {
+    "explain": "Ranking needs a tie-break. Sort by score first and ID second so repeated queries choose the same winner.",
+    "code": "var scores = new[] { (Id:2, Score:9), (Id:1, Score:9) };\nConsole.WriteLine(scores.OrderByDescending(s=>s.Score).ThenBy(s=>s.Id).First().Id);",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Translate the ordering to ROW_NUMBER with an OVER clause.",
+    "input": ""
+  },
+  {
+    "explain": "Two callers can read the same stock before writing. A safe database update checks availability at write time. This calculation demonstrates what a stale overwrite loses.",
+    "code": "int stock = 5;\nint first = stock, second = stock;\nstock = first - 2;\nstock = second - 1;\nConsole.WriteLine(stock);",
+    "answer": "4",
+    "wrong": "2",
+    "exercise": "Change the second subtraction to use current stock. Reproduce with two SQL sessions.",
+    "input": ""
+  },
+  {
+    "explain": "Use parameters for data. A column name changes query structure, so map public sort options to a controlled set of known columns.",
+    "code": "string sort = \"unknown\";\nConsole.WriteLine(sort switch { \"price\" => \"UnitPrice\", _ => \"Id\" });",
+    "answer": "Id",
+    "wrong": "unknown",
+    "exercise": "Add a supported name option, keeping the fallback.",
+    "input": ""
+  },
+  {
+    "explain": "A relationship links a dependent row to a principal key. The model here is a small object graph. EF Core can map a matching foreign key to an actual database constraint.",
+    "code": "var line = new OrderLine(42, 3);\nConsole.WriteLine(line.OrderId);\nrecord OrderLine(int OrderId, int Quantity);",
+    "answer": "42",
+    "wrong": "3",
+    "exercise": "Define an Order type and identify its primary key.",
+    "input": ""
+  },
+  {
+    "explain": "With tracking, one context can reuse a previously materialized instance for the same key. This dictionary illustrates that identity map. A fresh context has its own map.",
+    "code": "var map = new Dictionary<int,object> { [1] = new object() };\nConsole.WriteLine(ReferenceEquals(map[1],map[1]));",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Compare with an instance created outside the map.",
+    "input": ""
+  },
+  {
+    "explain": "Project only the fields needed by the caller and limit the result set. With EF Core, inspect the SQL to confirm the provider performs that work.",
+    "code": "var rows = Enumerable.Range(1,100).OrderBy(x=>x).Skip(10).Take(5);\nConsole.WriteLine(rows.First());",
+    "answer": "11",
+    "wrong": "10",
+    "exercise": "Return the third page with five rows per page.",
+    "input": ""
+  },
+  {
+    "explain": "A concurrency token travels with the original read. If a different writer has advanced it, refuse the stale write and re-evaluate the request. The numbers here model successive versions.",
+    "code": "int original = 4, current = 5;\nConsole.WriteLine(original == current ? \"Save\" : \"Conflict\");",
+    "answer": "Conflict",
+    "wrong": "Save",
+    "exercise": "Test a matching token, then design a two-context test.",
+    "input": ""
+  },
+  {
+    "explain": "A staged migration introduces a new field while old data is still readable. Backfill records before making the field mandatory.",
+    "code": "string? newName = null;\nstring oldName = \"Ada\";\nConsole.WriteLine(newName ?? oldName);",
+    "answer": "Ada",
+    "wrong": "null",
+    "exercise": "Supply a new name. Write a migration rollback checklist.",
+    "input": ""
+  },
+  {
+    "explain": "A URI separates its path from the query. The route selects the resource while query parameters can shape a result. Inspect them before writing an endpoint.",
+    "code": "var url = new Uri(\"https://example.org/orders?page=2\");\nConsole.WriteLine(url.AbsolutePath);",
+    "answer": "/orders",
+    "wrong": "/orders?page=2",
+    "exercise": "Inspect Query and Host separately.",
+    "input": ""
+  },
+  {
+    "explain": "Middleware can run logic before and after the next component. The response unwinds in reverse order. A component that never calls next ends the pipeline early.",
+    "code": "void Wrap(Action next) {\n    Console.Write(\"A\"); next(); Console.Write(\"C\");\n}\nWrap(() => Console.Write(\"B\"));",
+    "answer": "ABC",
+    "wrong": "ACB",
+    "exercise": "Remove the next call. Discuss a request that should stop early.",
+    "input": ""
+  },
+  {
+    "explain": "A successful create can return 201 and a Location for the new resource. Keep the result decision separate from HTTP transport so it can be tested in isolation.",
+    "code": "int Create(int quantity) => quantity > 0 ? 201 : 400;\nConsole.WriteLine(Create(0));",
+    "answer": "400",
+    "wrong": "201",
+    "exercise": "Test a positive quantity. Locally map the rule to a POST endpoint.",
+    "input": ""
+  },
+  {
+    "explain": "A controller can translate a missing resource into a 404 response. Keep the lookup separate so the same rule can serve a Minimal API.",
+    "code": "var users = new Dictionary<int,string> { [7] = \"Ada\" };\nConsole.WriteLine(users.ContainsKey(9) ? 200 : 404);",
+    "answer": "404",
+    "wrong": "200",
+    "exercise": "Check ID 7 and compare the two endpoint styles locally.",
+    "input": ""
+  },
+  {
+    "explain": "A response DTO limits what leaves the service. An internal field should stay private even when a model gains new properties.",
+    "code": "using System.Text.Json;\nvar user = new { Name = \"Ada\", InternalId = 5 };\nvar json = JsonSerializer.Serialize(new { user.Name });\nConsole.WriteLine(json.Contains(\"InternalId\"));",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Add a public display field and document its JSON name.",
+    "input": ""
+  },
+  {
+    "explain": "Authentication determines who is calling. Authorization decides whether that caller can perform this action. A known caller can still be denied.",
+    "code": "bool signedIn = true, canShip = false;\nConsole.WriteLine(!signedIn ? 401 : !canShip ? 403 : 200);",
+    "answer": "403",
+    "wrong": "401",
+    "exercise": "Check all three outcomes and label the reason for each.",
+    "input": ""
+  },
+  {
+    "explain": "An API should accept only tokens intended for it. This equality check models just the audience decision. Real bearer validation also checks signature, issuer and lifetime using middleware.",
+    "code": "string expected = \"orders\";\nstring audience = \"billing\";\nConsole.WriteLine(audience == expected);",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "List the checks still missing if the audience matches.",
+    "input": ""
+  },
+  {
+    "explain": "Check both the tenant and the resource owner using trusted caller data. Matching a user ID alone can expose records across organizations.",
+    "code": "var caller = (Tenant:1, User:7);\nvar order = (Tenant:2, Owner:7);\nConsole.WriteLine(caller.Tenant == order.Tenant && caller.User == order.Owner);",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Design a negative test with the same tenant but a different owner.",
+    "input": ""
+  },
+  {
+    "explain": "Limit request sizes before allocating or storing large payloads. A character count can differ from a byte count. This rule measures UTF-8 bytes.",
+    "code": "using System.Text;\nConsole.WriteLine(Encoding.UTF8.GetByteCount(\"é\"));",
+    "answer": "2",
+    "wrong": "1",
+    "exercise": "Compare with string.Length and enforce a limit in bytes.",
+    "input": ""
+  },
+  {
+    "explain": "A negative test should verify both the response and the absence of side effects. A forbidden request must leave protected state unchanged.",
+    "code": "int count = 3;\nbool permitted = false;\nif (permitted) count--;\nConsole.WriteLine(count);",
+    "answer": "3",
+    "wrong": "2",
+    "exercise": "Add an assertion for the denial status and the final balance.",
+    "input": ""
+  },
+  {
+    "explain": "A base address without a trailing slash can lose its last path segment during relative URL resolution. Inspect the final address before sending an HTTP request.",
+    "code": "var root = new Uri(\"https://example.org/api/\");\nConsole.WriteLine(new Uri(root,\"stock\").AbsolutePath);",
+    "answer": "/api/stock",
+    "wrong": "/stock",
+    "exercise": "Remove the trailing slash and run again.",
+    "input": ""
+  },
+  {
+    "explain": "A retry after a lost response must recognize the original operation. Use a durable key and store the original result with the business change. A local set illustrates duplicate detection only.",
+    "code": "var keys = new HashSet<string>();\nforeach (string id in new[] {\"a\",\"a\",\"b\"}) keys.Add(id);\nConsole.WriteLine(keys.Count);",
+    "answer": "2",
+    "wrong": "3",
+    "exercise": "Add caller identity to the key and reject a changed payload.",
+    "input": ""
+  },
+  {
+    "explain": "A worker checks for cancellation between jobs and passes the token to ongoing work. A graceful stop allows completed work to be acknowledged.",
+    "code": "using var stop = new CancellationTokenSource();\nstop.Cancel();\nConsole.WriteLine(stop.IsCancellationRequested);",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Check the token before taking the next job.",
+    "input": ""
+  },
+  {
+    "explain": "A cache key needs every dimension that changes the result. Include tenant identity to prevent reusing another customer's private response.",
+    "code": "var cache = new Dictionary<(int,int),string> { [(1,3)] = \"A\" };\nConsole.WriteLine(cache.ContainsKey((2,3)));",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Add a second tenant entry and invalidate just the first.",
+    "input": ""
+  },
+  {
+    "explain": "A concurrency limit bounds in-flight work. A rate limit bounds arrivals during a time window. Model the fourth request under a three-request quota.",
+    "code": "int used = 3, quota = 3;\nConsole.WriteLine(used < quota ? 200 : 429);",
+    "answer": "429",
+    "wrong": "200",
+    "exercise": "Define when the quota resets.",
+    "input": ""
+  },
+  {
+    "explain": "An aggregate protects consistency by controlling state changes. Keep availability checks and reservation updates together.",
+    "code": "var stock = new Stock();\nstock.TryReserve();\nConsole.WriteLine(stock.TryReserve());\nclass Stock {\n    int available = 1;\n    public bool TryReserve() {\n        if (available == 0) return false;\n        available--; return true;\n    }\n}",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Add release and prevent releasing twice.",
+    "input": ""
+  },
+  {
+    "explain": "Message contracts should survive additive fields. An older JSON consumer can ignore a new optional property with default serializer settings.",
+    "code": "using System.Text.Json;\nvar item = JsonSerializer.Deserialize<Item>(\"\"\"{\"Id\":2,\"Color\":\"red\"}\"\"\");\nConsole.WriteLine(item?.Id);\nrecord Item(int Id);",
+    "answer": "2",
+    "wrong": "0",
+    "exercise": "Remove Id and discuss explicit validation of required data.",
+    "input": ""
+  },
+  {
+    "explain": "A queue can redeliver a message after a lost acknowledgment. Count delivery attempts separately from unique business operations.",
+    "code": "string[] deliveries = [\"x\",\"x\",\"y\"];\nConsole.WriteLine(deliveries.Length - deliveries.Distinct().Count());",
+    "answer": "1",
+    "wrong": "2",
+    "exercise": "Count attempts per message and define a retry limit.",
+    "input": ""
+  },
+  {
+    "explain": "An outbox may send the same event twice after a crash. A consumer records a processed key with its local effect in one transaction. This model assumes sequential execution.",
+    "code": "var handled = new HashSet<int>();\nint credits = 0;\nforeach (int id in new[] {7,7}) if (handled.Add(id)) credits += 5;\nConsole.WriteLine(credits);",
+    "answer": "5",
+    "wrong": "10",
+    "exercise": "Explain why an in-memory set cannot protect a restarted worker.",
+    "input": ""
+  },
+  {
+    "explain": "A separate read model can lag the write. Expose the relevant version to explain why a successful update might not appear immediately.",
+    "code": "int written = 9, projected = 7;\nConsole.WriteLine(written - projected);",
+    "answer": "2",
+    "wrong": "0",
+    "exercise": "Discuss how to serve an immediate read after a write.",
+    "input": ""
+  },
+  {
+    "explain": "Portable services take environment-dependent settings from configuration. Keep a safe development default and fail startup for missing required secrets.",
+    "code": "string? port = null;\nConsole.WriteLine(port ?? \"8080\");",
+    "answer": "8080",
+    "wrong": "null",
+    "exercise": "Override the port and validate its numeric range.",
+    "input": ""
+  },
+  {
+    "explain": "A managed identity needs explicit resource permissions. Successful sign-in alone cannot grant data access. Model a narrowly scoped permission list.",
+    "code": "string[] grants = [\"blob.read\"];\nConsole.WriteLine(grants.Contains(\"blob.write\"));",
+    "answer": "False",
+    "wrong": "True",
+    "exercise": "Design separate reader and writer roles.",
+    "input": ""
+  },
+  {
+    "explain": "A delivery pipeline should promote the tested artifact only when all required checks pass. Keep the artifact identifier with the test results.",
+    "code": "bool[] checks = [true, false, true];\nConsole.WriteLine(checks.All(x=>x) ? \"Deploy\" : \"Stop\");",
+    "answer": "Stop",
+    "wrong": "Deploy",
+    "exercise": "Handle a pipeline with no checks configured.",
+    "input": ""
+  },
+  {
+    "explain": "A percentile describes a position in sorted observations. With nearest-rank p95, round 95 percent of the sample count up and subtract one for zero-based indexing.",
+    "code": "int[] sorted = [10,12,14,18,75];\nint rank = (int)Math.Ceiling(0.95 * sorted.Length);\nConsole.WriteLine(sorted[rank - 1]);",
+    "answer": "75",
+    "wrong": "18",
+    "exercise": "Compare with the mean. Explain what the slowest request does to this small sample.",
+    "input": ""
+  },
+  {
+    "explain": "A recovery check compares service behavior to a stated target. Record the time window and denominator alongside the error count.",
+    "code": "int errors = 3, requests = 100;\nConsole.WriteLine(100m * errors / requests);",
+    "answer": "3",
+    "wrong": "0",
+    "exercise": "Add a guard for no traffic and distinguish missing data from zero errors.",
+    "input": ""
+  },
+  {
+    "explain": "An explicit Main method is the entry point in many existing applications. Top-level statements provide a shorter form. A project should have a single intended entry point.",
+    "code": "class Start {\n    static void Main() {\n        Console.WriteLine(\"Ready\");\n    }\n}",
+    "answer": "Ready",
+    "wrong": "Start",
+    "exercise": "Rewrite this using top-level statements.",
+    "input": ""
+  },
+  {
+    "explain": "A collection expression can copy elements from another sequence using the spread operator. Its target type tells the compiler what to build.",
+    "code": "int[] start = [1,2];\nint[] all = [..start,3];\nConsole.WriteLine(all.Length);",
+    "answer": "3",
+    "wrong": "2",
+    "exercise": "Rewrite with a traditional array initializer.",
+    "input": ""
+  },
+  {
+    "explain": "C# 14 allows null-conditional assignment. The right-hand expression is skipped when the receiver is null.",
+    "code": "Box? box = null;\nint count = 0;\nbox?.Value = ++count;\nConsole.WriteLine(count);\nclass Box { public int Value { get; set; } }",
+    "answer": "0",
+    "wrong": "1",
+    "exercise": "Create a Box instance and observe the side effect.",
+    "input": ""
+  },
+  {
+    "explain": "This C# 14 baseline represents lookup results with records. In a separate net11.0 project, compare it with a C# 15 union. A missing case should trigger a review whenever the result set changes.",
+    "code": "object result = new Missing();\nConsole.WriteLine(result switch {\n    Found f => f.Name, Missing => \"Absent\", _ => \"Other\"\n});\nrecord Found(string Name);\nrecord Missing;",
+    "answer": "Absent",
+    "wrong": "Other",
+    "exercise": "Try Found, then compare the official C# 15 union example using the .NET 11 SDK.",
+    "input": ""
+  },
+  {
+    "explain": "An upgrade should preserve observable behavior unless the change is deliberate. Run the same contract fixtures against both implementations before switching consumers.",
+    "code": "int[] before = [200,404,400];\nint[] after = [200,404,400];\nConsole.WriteLine(before.SequenceEqual(after));",
+    "answer": "True",
+    "wrong": "False",
+    "exercise": "Change one status. Identify the affected contract and add a regression test.",
+    "input": ""
+  }
+]
