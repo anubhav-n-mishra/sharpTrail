@@ -4,6 +4,12 @@ Choose **Learn** to start the course. Predict the output of the original example
 
 Select **Complete & continue** to record a lesson. Your last lesson, bookmarks, notes and edits are stored in the current browser. **Practice** checks your program against multiple inputs. **Projects** provides briefs, checklists and downloadable starters.
 
+## On a phone
+
+The bottom bar keeps **Learn**, **Playground**, **Practice** and **Progress** in reach while you scroll. **Sponsor** and **Coffee** open GitHub Sponsors and Buy Me a Coffee in a new tab. Use the folder icon in the header to open **Projects**.
+
+The playground starts with the file list collapsed on phones. Use the folder icon inside the editor to open the file list, or choose **Full screen** to hide the navigation while coding.
+
 ## Work offline
 
 For offline use, run `npm run build` and then `npm run preview`. Open the printed URL and choose **Progress → Save compiler**. Wait for **Ready offline** before disconnecting. Progress and code live in browser storage for that address. Use **Progress → Back up** to transfer them between browsers or ports.

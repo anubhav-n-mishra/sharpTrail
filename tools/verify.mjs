@@ -21,31 +21,43 @@ async function replace(src){
  await page.keyboard.insertText(src)
 }
 const output=text=>page.locator('.console').getByText(text,{exact:false}).first().waitFor()
-async function verifySupport(parent){
+const nav=page.getByRole('navigation',{name:'Main'})
+async function verifySupport(){
  const links={
   'GitHub Sponsors':'https://github.com/sponsors/anubhav-n-mishra',
-  'Buy Me a Coffee':'https://buymeacoffee.com/anubhav_mishra',
-  'Contribute on GitHub':'https://github.com/anubhav-n-mishra/sharpTrail'
+  'Buy Me a Coffee':'https://buymeacoffee.com/anubhav_mishra'
  }
  for(const [name,href] of Object.entries(links)){
-  const link=parent.getByRole('link',{name,exact:true})
+  const link=nav.getByRole('link',{name,exact:true})
+  assert(await link.isVisible())
   assert.equal(await link.getAttribute('href'),href)
   assert.equal(await link.getAttribute('target'),'_blank')
   assert.match(await link.getAttribute('rel'),/noopener/)
  }
- for(const img of await parent.locator('.funding img').all()){
+ for(const img of await nav.locator('img:visible').all()){
   await img.evaluate(el=>el.decode())
+ }
+ assert.equal(await page.getByRole('link',{name:'Contribute on GitHub'}).getAttribute('href'),'https://github.com/anubhav-n-mishra/sharpTrail')
+}
+async function checkDock(){
+ const items=await nav.getByRole('link').all()
+ assert.equal(items.length,6)
+ const {height,width}=page.viewportSize()
+ const box=await nav.boundingBox()
+ assert.equal(Math.round(box.y+box.height),height)
+ for(const link of items){
+  const b=await link.boundingBox()
+  assert(b.x>=0 && b.x+b.width<=width+0.5 && b.height>=44 && b.width>=44)
+  assert(await link.evaluate(el=>el.scrollWidth<=el.clientWidth),await link.innerText())
  }
 }
 try{
  await go('learn')
- await verifySupport(page.locator('.support'))
+ await nav.waitFor()
+ await verifySupport()
  await page.locator('.brand img').evaluate(el=>el.decode())
+ await page.evaluate(()=>document.fonts.ready)
  await page.screenshot({path:'tmp/learn.png',fullPage:true})
- await press('Support SharpTrail')
- await verifySupport(page.getByRole('dialog'))
- await page.keyboard.press('Escape')
- await page.getByRole('dialog').waitFor({state:'hidden'})
  console.log('Branding and funding links passed')
  await page.getByText('Start learning').click()
  await page.locator('.choice').last().click()
@@ -125,10 +137,9 @@ try{
  await go('learn')
  await page.reload()
  await page.setViewportSize({width:360,height:800})
- await press('Support SharpTrail')
- await verifySupport(page.getByRole('dialog'))
- await page.screenshot({path:'tmp/support-mobile.png'})
- await press('Close')
+ await verifySupport()
+ await checkDock()
+ await page.screenshot({path:'tmp/mobile-nav.png'})
  await page.setViewportSize({width:1380,height:900})
  await go('lesson/3')
  await page.reload()
@@ -147,10 +158,38 @@ try{
  console.log('Practice and offline compiler passed')
  await page.context().setOffline(false)
  await go('learn')
- for(const width of [320,360,768,901,981,1081,1191,1280]){
+ for(const width of [320,360,390,650,768,900,901,990,991,1081,1121,1191,1280,1300]){
   await page.setViewportSize({width,height:844})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'header at '+width)
+  if(width<=900)await checkDock()
+  else assert.equal(await nav.getByRole('link').count(),7)
  }
+ await page.setViewportSize({width:390,height:844})
+ await press('Delivery')
+ await page.locator('.stageHead[aria-expanded=true]').filter({hasText:'STAGE 16'}).waitFor()
+ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight))
+ await checkDock()
+ assert((await page.locator('.contribute').boundingBox()).y+24 < (await nav.boundingBox()).y)
+ await nav.getByRole('link',{name:'Learn',exact:true}).click()
+ assert.equal(await page.evaluate(()=>scrollY),0)
+ await press('Dark mode')
+ await page.locator('.mobileProjects').click()
+ await page.locator('main.projects').waitFor()
+ for(const name of ['Practice','Progress','Playground']){
+  await nav.getByRole('link',{name,exact:true}).click()
+  await page.locator('main.'+name.toLowerCase()).waitFor()
+  assert.equal(await nav.locator('[aria-current=page]').innerText(),name)
+ }
+ await page.locator('.studio').waitFor()
+ assert.equal(await page.getByTitle('Solution Explorer').getAttribute('aria-expanded'),'false')
+ const studio=await page.locator('.studio').boundingBox()
+ assert(studio.y+studio.height<=(await nav.boundingBox()).y)
+ await press('Full screen')
+ assert(await nav.isHidden())
+ await press('Exit full screen')
+ await checkDock()
+ await press('Light mode')
+ console.log('Mobile dock, navigation, dark mode, project access and fullscreen passed')
  for(const hash of ['learn','lesson/1','playground','project/6','progress','challenge/17']){
  await page.setViewportSize({width:390,height:844})
  await go(hash)

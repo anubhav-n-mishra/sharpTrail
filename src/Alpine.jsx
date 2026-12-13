@@ -23,7 +23,10 @@ export default function Alpine(){
  </defs>
  <rect width="860" height="320" fill="url(#air)"/>
  <circle cx="565" cy="118" r="84" fill="#ffeccc" opacity=".22"/>
- <circle cx="565" cy="118" r="57" fill="#ffefc2"/>
+ <g className="nightSky" fill="#f6f4ff">
+ {Array.from({length:43},(_,i)=><circle key={i} cx={290+(i*157%560)} cy={8+(i*53%116)} r={i%5===0?1.9:1.1}/>)}
+ </g>
+ <circle className="sun" cx="565" cy="118" r="57" fill="#ffefc2"/>
  <g fill="#fff4ee" opacity=".73">
  <path d="M91 82h277q-18-6-44-5-12-18-42-13-23-31-52-21-27 4-35 25-42-5-48 8zM608 89h219l-40-7q-7-13-35-11-20-24-41-18-26 2-34 22-19-6-35 8zM370 109h158l-54-6-17-6q-20-4-37 6z"/>
  </g>

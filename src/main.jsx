@@ -12,12 +12,37 @@ const Studio=lazy(()=>import('./Studio'))
 const nav=[['learn','Learn',BookOpen],['playground','Playground',SquareTerminal],['practice','Practice',Target],['projects','Projects',FolderCode],['progress','Progress',ChartNoAxesColumn]]
 const icons=[Compass,Braces,CodeXml,Boxes,Layers,Workflow,FileCode2,GitBranch,Terminal,Settings,Database,Database,Route,ShieldCheck,Cloud,Map,Cloud,Mountain]
 const count=(s,m)=>m.items.filter(l=>s.done.includes(l.id)).length
+function Navigation({active}){
+ return <nav aria-label="Main">
+   {nav.map(([path,title,Icon])=>
+     <a key={path} href={'#'+path} className={path===active?'active':''}
+       onClick={()=>{if(location.hash==='#'+path||(!location.hash&&path==='learn'))window.scrollTo(0,0)}}
+       aria-current={path===active?'page':undefined}>
+       <Icon aria-hidden="true"/><span>{title}</span>
+     </a>
+   )}
+   <a className="donate sponsor" href="https://github.com/sponsors/anubhav-n-mishra"
+      target="_blank" rel="noopener noreferrer" title="GitHub Sponsors" aria-label="GitHub Sponsors">
+     <img className="badge" src="/github-sponsors.svg" alt=""/>
+     <Heart className="supportIcon" aria-hidden="true"/><span>Sponsor</span>
+   </a>
+   <a className="donate coffee" href="https://buymeacoffee.com/anubhav_mishra"
+      target="_blank" rel="noopener noreferrer" title="Buy Me a Coffee" aria-label="Buy Me a Coffee">
+     <img className="badge" src="/bmc-button.svg" alt=""/>
+     <img className="supportIcon" src="/bmc-logo.svg" alt=""/><span>Coffee</span>
+   </a>
+ </nav>
+}
 function App(){
  const [s,set]=useState(load),[route,change]=useState(location.hash.slice(1)||'learn'),[modal,open]=useState(''),[toast,notify]=useState(''),[online,network]=useState(navigator.onLine)
  const act=(patch,study=false)=>set(old=>({...old,...(typeof patch==='function'?patch(old):patch),...(study?{days:[...new Set([...old.days,date()])]}:{})}))
  const current=!s.done.includes(s.last)?s.last:lessons.find(l=>!s.done.includes(l.id))?.id??89
  const [part,id]=route.split('/'),active=({lesson:'learn',challenge:'practice',project:'projects'})[part]||part
- useEffect(()=>{document.documentElement.dataset.theme=s.dark?'dark':'light'
+ useEffect(()=>{
+   document.documentElement.dataset.theme=s.dark?'dark':'light'
+   document.querySelector('meta[name="theme-color"]').content=s.dark?'#1a1c2a':'#ffffff'
+ },[s.dark])
+ useEffect(()=>{
  try{localStorage.setItem(key,JSON.stringify(s))}catch{notify('Storage full. Save a backup from Progress.')}},[s])
  useEffect(()=>{
  const hash=()=>{change(location.hash.slice(1)||'learn');open('');window.scrollTo(0,0)}
@@ -33,8 +58,10 @@ function App(){
  return <Store.Provider value={context}>
  <header><div className="bar wrap">
  <a className="brand" href="#learn"><img src="/mark.svg" alt=""/><span>SharpTrail<small>by Amvelt</small></span></a>
- <nav>{nav.map(([path,title,I])=><a href={'#'+path} key={path} className={active===path?'active':''}><I/>{title}</a>)}</nav>
- <div className="tools">{!online&&<WifiOff/>}<button className="supportBtn" aria-label="Support SharpTrail" title="Support SharpTrail" onClick={()=>open('Support SharpTrail')}><Heart/><span>Support</span></button><button className="searchBtn" title="Search (Ctrl K)" onClick={()=>open('Search')}><Search/><kbd>Ctrl K</kbd></button>
+ <Navigation active={active}/>
+ <div className="tools">{!online&&<WifiOff aria-label="Offline"/>}
+ <a className="mobileProjects" href="#projects" aria-label="Projects" title="Projects" aria-current={active==='projects'?'page':undefined}><FolderCode/></a>
+ <button className="searchBtn" title="Search (Ctrl K)" onClick={()=>open('Search')}><Search/><kbd>Ctrl K</kbd></button>
  <button title="Saved lessons" onClick={()=>open('Saved lessons')}><Bookmark/></button>
  <button title={s.dark?'Light mode':'Dark mode'} onClick={()=>act({dark:!s.dark})}>{s.dark?<Sun/>:<Moon/>}</button></div></div></header>
  <main key={route} className={'wrap '+part}>
@@ -59,7 +86,7 @@ function Home(){
  </div></section>
  <div className="dashboard"><div className="path">
  <div className="between"><h2>Learning path</h2><div className="jump"><select aria-label="Jump to stage" value="" onChange={e=>{let v=+e.target.value;set(v);tab(Math.floor(v/3))}}><option value="" disabled>Jump to stage</option>{stages.map(m=><option key={m.idx} value={m.idx}>{pad(m.idx+1)} · {m.title}</option>)}</select><ChevronDown/></div></div>
- <div className="tabs">{groups.map((g,i)=><button key={g} className={group===i?'active':''} onClick={()=>{tab(i);set(i*3)}}>{g}</button>)}</div>
+ <div className="tabs" role="group" aria-label="Course section">{groups.map((g,i)=><button key={g} aria-pressed={group===i} className={group===i?'active':''} onClick={()=>{tab(i);set(i*3)}}>{g}</button>)}</div>
  {stages.slice(group*3,group*3+3).map(m=>{
  const expanded=m.idx===idx,I=icons[m.idx]
  return <section className="card stage" key={m.idx}><button className="stageHead" aria-expanded={expanded} onClick={()=>set(expanded?-1:m.idx)}>
@@ -71,17 +98,9 @@ function Home(){
  <div className="between"><button disabled={!group} onClick={()=>{tab(group-1);set((group-1)*3)}}><ChevronLeft/>Previous</button><button disabled={group===5} onClick={()=>{tab(group+1);set((group+1)*3)}}>Next section<ChevronRight/></button></div>
  </div><aside><Overview/><a className="card shortcut" href="#playground"><span className="tile"><SquareTerminal/></span><span className="grow"><b>Open playground</b><small>Try a C# idea in your browser</small></span><ArrowUpRight/></a>
  <a className="card shortcut" href="#practice"><span className="tile c1"><Target/></span><span className="grow"><b>Practice problems</b><small>{s.solved.length} of 18 solved</small></span><ChevronRight/></a>
- <section className="card panel support"><h3>Support SharpTrail</h3><Support/></section></aside></div></>
-}
-function Support(){
- return <>
- <p>SharpTrail is free and open source. Help Anubhav Mishra build more C# lessons and tools.</p>
- <div className="funding">
- <a href="https://github.com/sponsors/anubhav-n-mishra" target="_blank" rel="noopener noreferrer"><img src="/github-sponsors.svg" alt="GitHub Sponsors"/></a>
- <a href="https://buymeacoffee.com/anubhav_mishra" target="_blank" rel="noopener noreferrer"><img src="/bmc-button.svg" alt="Buy Me a Coffee"/></a>
- </div>
- <a className="ref" href="https://github.com/anubhav-n-mishra/sharpTrail" target="_blank" rel="noopener noreferrer">Contribute on GitHub <ArrowUpRight/></a>
- </>
+ <a className="card shortcut" href="#projects"><span className="tile c2"><FolderCode/></span><span className="grow"><b>Portfolio projects</b><small>Six projects and a capstone</small></span><ChevronRight/></a>
+ <a className="contribute" href="https://github.com/anubhav-n-mishra/sharpTrail" target="_blank" rel="noopener noreferrer">Contribute on GitHub <ArrowUpRight/></a>
+ </aside></div></>
 }
 function minutes(l){return 5+l.idx+Math.floor(l.code.length/40)}
 function Overview(){
@@ -181,9 +200,8 @@ function Dialog({title}){
  useEffect(()=>{ref.current.showModal()},[])
  const matches=lessons.filter(l=>saved?s.saved.includes(l.id):[l.title,l.scope,l.explain,stages[l.idx].title].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  return <dialog ref={ref} aria-label={title} onCancel={()=>open('')} onClick={e=>{if(e.target===ref.current)open('')}}><div className="panel"><div className="between"><h3>{title}</h3><button title="Close" onClick={()=>open('')}><X/></button></div>
- {title==='Support SharpTrail'?<Support/>:<>
  {!saved&&<input ref={el=>{if(el)el.autofocus=true}} placeholder="Search all 90 lessons…" value={q} onChange={e=>set(e.target.value)}/>}
- <div className="results">{matches.map(l=><a key={l.id} onClick={()=>open('')} className="listItem" href={'#lesson/'+l.id}>{pad(l.idx+1)}<b className="grow">{l.title}</b><ChevronRight/></a>)}{!matches.length&&<p>{saved?'Bookmark lessons to find them here.':'No lessons found.'}</p>}</div></>}
+ <div className="results">{matches.map(l=><a key={l.id} onClick={()=>open('')} className="listItem" href={'#lesson/'+l.id}>{pad(l.idx+1)}<b className="grow">{l.title}</b><ChevronRight/></a>)}{!matches.length&&<p>{saved?'Bookmark lessons to find them here.':'No lessons found.'}</p>}</div>
  </div></dialog>
 }
 createRoot(document.getElementById('root')).render(<App/>)

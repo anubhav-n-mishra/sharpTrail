@@ -68,7 +68,7 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  const initial=useMemo(()=>({files:{'Program.cs':start},input}),[start,input])
  const data=s.work[workspace]??initial
  const {files}=data
- const [active,select]=useState('Program.cs'),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(workspace==='sandbox')
+ const [active,select]=useState('Program.cs'),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
  const editor=useRef(),engine=useMemo(()=>createEngine(),[]),running=useRef(false)
  const states=useRef(new Map()),inspectionId=useRef(0)
  const [target,move]=useState(null),[inspection,report]=useState(null)
@@ -170,7 +170,7 @@ export default function Studio({workspace,start,input='',challenge,readme}){
    }
  }}>
  <div className="editBar">
- <button title="Solution Explorer" onClick={()=>toggle(!tree)}><FolderOpen/></button><span className="grow">SharpTrail <ChevronRight/> C# 14</span>
+ <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button><span className="grow">SharpTrail <ChevronRight/> C# 14</span>
  <button title="Copy code" onClick={async()=>{try{await navigator.clipboard.writeText(files[active]);notify('Copied')}catch{notify('Clipboard unavailable')}}}><Copy/></button>
  <button title="Reset current file" onClick={()=>{if(confirm('Reset this file? Undo with Ctrl+Z.'))replace(active==='Program.cs'?start:'')}}><RotateCcw/></button>
  <button title="Export .NET project" onClick={()=>exportProject(files,readme)}><Download/></button>
