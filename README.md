@@ -35,6 +35,12 @@ Open [the development server](http://127.0.0.1:5173). Run `npm run compiler` aga
 
 For an installable build, run `npm run build` and `npm run preview`. Open the printed URL and choose **Progress → Save compiler**. Wait for **Ready offline** before disconnecting. Use **Progress → Back up** to move your work between browsers or ports.
 
+## Open a local C# solution
+
+In **Playground**, choose **Open solution folder** and select the folder containing one `.slnx` and its project directories. A solution file contains project paths, so SharpTrail needs the folder to read the source files. Choose a C# project in the toolbar to edit its files. **Export solution ZIP** keeps the solution structure, project files, assets and your updated C# files. Importing leaves your regular playground code available, and exporting leaves the original files on disk intact.
+
+The browser can build and run simple SDK-style C# console projects using SharpTrail's .NET 10 runtime. Projects that require NuGet packages, project references, or unsupported MSBuild settings are available for editing. Export them and build with the .NET SDK on your device. The browser uses its own runtime and does not evaluate MSBuild. Imports stay in browser storage. The folder limit is 1 MB and 1,000 files, excluding build output and version-control folders.
+
 ## Deploy on Vercel
 
 Import the repository with the project root set to its top-level directory. The checked-in `vercel.json` runs `npm ci` and `bash tools/vercel-build.sh`, then serves `dist/`. The build downloads a pinned .NET 10 SDK, verifies its SHA-512 checksum and compiles the browser runtime before bundling the site. GitHub Actions tests the same build.
