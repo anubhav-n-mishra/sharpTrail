@@ -4,7 +4,7 @@ import {BookOpen,SquareTerminal,Target,FolderCode,ChartNoAxesColumn,Search,Moon,
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import {stages,groups,lessons,projects,challenges,pad,rubric} from './course'
-import {Store,useApp,toggle,initial,key,date,load,saveFile,projectStarter,exportProject,validSolution} from './state'
+import {Store,useApp,toggle,initial,key,date,load,saveFile,projectStarter,exportProject,validSolution,safeProjectPath,validFolders} from './state'
 import Alpine from './Alpine'
 import {Heart} from 'lucide-react'
 import './style.css'
@@ -180,7 +180,7 @@ function Progress(){
  if(!lessons[data.last]||!Number.isInteger(data.last)||[...data.done,...data.saved].some(x=>!Number.isInteger(x)||!lessons[x])||data.solved.some(x=>!Number.isInteger(x)||!challenges[x]))throw Error()
  for(const field of ['days','steps','notes','answers'])if(Object.values(data[field]).some(x=>typeof x!=='string'))throw Error()
  for(const w of Object.values(data.work)){
- if(typeof w.input!=='string'||typeof w.files?.['Program.cs']!=='string'||Object.entries(w.files).some(([n,t])=>!/^\w+\.cs$/.test(n)||typeof t!=='string'))throw Error()
+ if(typeof w.input!=='string'||typeof w.files?.['Program.cs']!=='string'||!validFolders(w.folders)||Object.entries(w.files).some(([n,t])=>!safeProjectPath(n)||!/\.cs$/i.test(n)||typeof t!=='string'))throw Error()
  }
  if(confirm('Replace progress, notes and projects with this backup?')){localStorage.setItem(key,JSON.stringify(data));location.reload()}
  }catch{notify('Could not restore this backup. Check the file and storage space.')}

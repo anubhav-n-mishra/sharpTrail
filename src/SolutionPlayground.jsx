@@ -1,4 +1,5 @@
-import React,{useState} from 'react'
+import React,{useMemo,useRef,useState} from 'react'
+import {FolderInput,PanelsTopLeft} from 'lucide-react'
 import {zipSync,strToU8} from 'fflate'
 import {saveFile,useApp,key,safeProjectPath} from './state'
 
@@ -16,11 +17,16 @@ function buildRestriction(project,root,paths){
    return 'Browser Run requires an SDK-style console project.'
  if(project.querySelector('PackageReference, ProjectReference, Reference, FrameworkReference'))
    return 'This project has dependencies. Export the solution and build it with the .NET SDK.'
- const allowed=new Set(['PropertyGroup','OutputType','TargetFramework','ImplicitUsings','Nullable'])
+ const allowed=new Set(['PropertyGroup','OutputType','TargetFramework','ImplicitUsings','Nullable','RootNamespace'])
  if([...project.querySelectorAll('*')].some(node=>!allowed.has(node.localName)||node.hasAttribute('Condition'))||
     paths.some(path=>/^(Directory\.Build\.(props|targets))$/i.test(path.split('/').at(-1))&&root.startsWith(folderOf(path))))
    return 'This project uses build settings that require the .NET SDK.'
  return ''
+}
+
+function projectNamespace(project,path){
+ const name=project.querySelector('RootNamespace')?.textContent.trim()??path.split('/').at(-1).replace(/\.csproj$/i,'')
+ return name.split('.').every(part=>/^@?[_\p{L}][_\p{L}\p{N}\p{M}]*$/u.test(part))?name:''
 }
 
 async function readFolder(selection){
@@ -56,7 +62,8 @@ async function readFolder(selection){
    sources.forEach(name=>owned.add(name))
    const files=Object.fromEntries(await Promise.all(sources.sort().map(async name=>[name.slice(root.length),await paths.get(name).text()])))
    const restriction=children.length?'Nested projects require the .NET SDK to build.':buildRestriction(project,root,entries)
-   projects.push({path,files,restriction,input:''})
+   const rootNamespace=projectNamespace(project,path)
+   projects.push({path,files,restriction,rootNamespace,input:''})
  }
  if(!projects.length)throw Error('No C# source files were found for the projects in the solution.')
  const assets=Object.fromEntries(await Promise.all(entries.filter(path=>!owned.has(path)).map(async path=>{
@@ -70,26 +77,42 @@ async function readFolder(selection){
 
 function download(solution){
  const assets=Object.entries(solution.assets).map(([path,encoded])=>[path,Uint8Array.from(atob(encoded),char=>char.charCodeAt(0))])
- const sources=solution.projects.flatMap(project=>Object.entries(project.files)
-   .map(([path,source])=>[folderOf(project.path)+path,strToU8(source)]))
+ const sources=solution.projects.flatMap(project=>[
+   ...(project.folders??[]).map(folder=>[folderOf(project.path)+folder+'/',new Uint8Array()]),
+   ...Object.entries(project.files).map(([path,source])=>[folderOf(project.path)+path,strToU8(source)])
+ ])
  saveFile(solution.name.replace(/\.slnx$/i,'.zip'),zipSync(Object.fromEntries([...assets,...sources])))
 }
 
 export function SolutionPlayground({Editor,...props}){
- const {s,act}=useApp()
+ const {s,act,notify}=useApp()
  const [showSolution,setShowSolution]=useState(!!s.solution)
  const [index,setIndex]=useState(0)
  const [revision,setRevision]=useState(0)
  const [loading,setLoading]=useState(false)
- const [error,setError]=useState('')
+ const picker=useRef()
  const solution=s.solution
- const project=solution?.projects[index]
+ const savedProject=solution?.projects[index]
+ const projectMetadata=useMemo(()=>{
+   if(!savedProject||savedProject.rootNamespace!==undefined)return null
+   const path=savedProject.path
+   const assets=solution.assets
+   if(!assets[path])return null
+   try{
+     const bytes=Uint8Array.from(atob(assets[path]),char=>char.charCodeAt(0))
+     const config=xml(new TextDecoder().decode(bytes),'Project',path)
+     const rootNamespace=projectNamespace(config,path)
+     const restriction=savedProject.restriction==='This project uses build settings that require the .NET SDK.'
+       ?buildRestriction(config,folderOf(path),Object.keys(assets)):savedProject.restriction
+     return {rootNamespace,restriction}
+   }catch{return null}
+ },[savedProject?.path,savedProject?.rootNamespace,savedProject?.restriction,solution?.assets])
+ const project=projectMetadata?{...savedProject,...projectMetadata}:savedProject
  async function open(e){
    const files=Array.from(e.target.files)
    e.target.value=''
    if(!files.length)return
    setLoading(true)
-   setError('')
    try{
      if(solution&&!confirm('Replace the open solution? Export it first to keep your edits.'))return
      const imported=await readFolder(files)
@@ -99,29 +122,27 @@ export function SolutionPlayground({Editor,...props}){
      setRevision(value=>value+1)
      setShowSolution(true)
    }catch(err){
-     setError(err.name==='QuotaExceededError'?'Browser storage is full. Export your work and free up space first.':err.message)
+     notify(err.name==='QuotaExceededError'?'Browser storage is full. Export your work and free up space first.':err.message)
    }finally{setLoading(false)}
  }
  function patch(update){
    act(old=>({solution:{...old.solution,projects:old.solution.projects.map((item,i)=>i===index?{...item,...update}:item)}}))
  }
- return <div className="solutionWorkspace">
-   <div className="solutionBar">
-     <label className="btn">Open solution folder<input type="file" aria-label="Open solution folder" webkitdirectory="" disabled={loading} onChange={open}/></label>
-     {solution&&<button className="btn" onClick={()=>setShowSolution(!showSolution)}>{showSolution?'Playground':solution.name}</button>}
-     {showSolution&&project&&<>
-       <select aria-label="C# project" value={index} onChange={e=>setIndex(Number(e.target.value))}>
-         {solution.projects.map((item,i)=><option key={item.path} value={i}>{item.path}</option>)}
-       </select>
-       <button className="btn" onClick={()=>download(solution)}>Export solution ZIP</button>
-     </>}
-     {loading&&<span role="status">Reading solution…</span>}
-   </div>
-   {!solution&&!loading&&<p className="solutionHint">Select the folder containing your .slnx file. Files stay on this device.</p>}
-   {error&&<p role="alert">{error}</p>}
-   {showSolution&&project&&project.restriction&&<p className="solutionHint">{project.restriction}</p>}
+ const openSolution=<>
+   <button type="button" title="Open solution folder" aria-label="Open solution folder" disabled={loading}
+     onClick={()=>picker.current.click()}><FolderInput/></button>
+   {solution&&<button type="button" title={showSolution?'Playground':solution.name}
+     onClick={()=>setShowSolution(!showSolution)}><PanelsTopLeft/></button>}
+ </>
+ const projectPicker=showSolution&&project?<select className="projectPicker" aria-label="C# project" value={index}
+   onChange={e=>setIndex(Number(e.target.value))}>
+   {solution.projects.map((item,i)=><option key={item.path} value={i}>{item.path}</option>)}
+ </select>:null
+ const toolbar={openSolution,projectPicker,solutionStatus:loading?'Reading solution…':null}
+ return <>
+   <input ref={picker} type="file" aria-label="Solution folder files" hidden webkitdirectory="" disabled={loading} onChange={open}/>
    {showSolution&&project?
-     <Editor key={revision+':'+project.path} {...props} imported={project} updateImported={patch} exportImported={()=>download(solution)}/>:
-     <Editor key="playground" {...props}/>}
- </div>
+     <Editor key={revision+':'+project.path} {...props} {...toolbar} imported={project} updateImported={patch} exportImported={()=>download(solution)}/>:
+     <Editor key="playground" {...props} {...toolbar}/>}
+ </>
 }

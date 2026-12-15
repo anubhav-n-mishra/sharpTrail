@@ -177,13 +177,14 @@ try{
  await go('playground')
  const solutionFiles={
    "Learn.slnx": "<Solution><Folder Name=\"/Examples/\"><Project Path=\"App/App.csproj\" /></Folder><Project Path=\"Library/Library.csproj\" /></Solution>",
-   "App/App.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>",
+   "App/App.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><RootNamespace>Learning</RootNamespace></PropertyGroup></Project>",
    "Library/Library.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Example\" Version=\"1.0.0\" /></ItemGroup></Project>",
-   "App/Start.cs": "class Start { static void Main() => Console.WriteLine(Answer.Value); }",
-   "App/Models/Answer.cs": "class Answer { public const int Value = 42; }",
+   "App/Start.cs": "using Learning.Models; namespace Learning { class Start { static void Main() => Console.WriteLine(Answer.Value); } }",
+   "App/Models/Answer.cs": "namespace Learning.Models; class Answer { public const int Value = 42; }",
    "Library/Book.cs": "public class Book {}"
  }
- const folderInput=page.getByLabel('Open solution folder')
+ await page.locator('.editBar').getByRole('button',{name:'Open solution folder'}).waitFor()
+ const folderInput=page.getByLabel('Solution folder files')
  assert.equal(await folderInput.getAttribute('webkitdirectory'),'')
  // Supply the same relative file paths that Chromium's folder picker returns.
  await folderInput.evaluate((input,entries)=>{
@@ -205,7 +206,21 @@ try{
  assert.equal(await page.getByRole('button',{name:'Run',exact:true}).isDisabled(),true)
  await projectPicker.selectOption('0')
  await page.locator('.fileTabs').getByRole('button',{name:/Models\/Answer.cs/}).click()
- await replace('class Answer { public const int Value = 43; }')
+ await replace('namespace Learning.Models; class Answer { public const int Value = 43; }')
+ await page.getByTitle('Solution Explorer').click()
+ await press('New folder')
+ const newFolder=page.getByRole('dialog',{name:'New folder'})
+ await newFolder.getByLabel('Folder name').fill('Services')
+ await newFolder.getByLabel('Location').selectOption('')
+ await newFolder.getByRole('button',{name:'Create folder'}).click()
+ await page.locator('aside summary').getByText('Services',{exact:true}).waitFor()
+ await press('New file')
+ const entryDialog=page.getByRole('dialog',{name:'New C# file'})
+ await entryDialog.getByLabel('Location').selectOption('Services')
+ assert.equal(await entryDialog.getByLabel('Namespace (optional)').inputValue(),'Learning.Services')
+ await entryDialog.getByLabel('File name').fill('Greeter.cs')
+ await entryDialog.getByRole('button',{name:'Create file'}).click()
+ await page.locator('.cm-line').filter({hasText:'namespace Learning.Services;'}).first().waitFor()
  await page.reload()
  await press('Run')
  await output('43')
@@ -214,6 +229,7 @@ try{
  const archive=unzipSync(readFileSync(await (await solutionDownload).path()))
  assert.ok(archive['Learn.slnx']&&archive['App/App.csproj']&&archive['Library/Book.cs'])
  assert.match(Buffer.from(archive['App/Models/Answer.cs']).toString(),/43/)
+ assert.match(Buffer.from(archive['App/Services/Greeter.cs']).toString(),/namespace Learning\.Services;/)
  await press('Playground')
  console.log('Solution import, cross-file execution, editing, reload and ZIP export passed')
  await go('learn')
