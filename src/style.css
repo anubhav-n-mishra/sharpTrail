@@ -238,15 +238,14 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
 .newFileActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .newFileActions button{padding:8px 12px}
 
-.solutionBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.solutionBar select{max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-.solutionBar .btn{padding:7px 10px;border:1px solid var(--line);border-radius:8px}
-.solutionBar label:focus-within{outline:2px solid var(--purple)}
-.solutionBar input{position:absolute;width:1px;height:1px;opacity:0}
-.solutionHint{font-size:14px;margin:6px 0 12px}
-
-.solutionWorkspace{display:flex;flex-direction:column;height:calc(100dvh - 140px);min-height:460px}
-.playground .solutionWorkspace .studio:not(.full){flex:1;min-height:0;height:auto}
-@media(max-width:900px){
- .solutionWorkspace{height:calc(100dvh - var(--topbar) - var(--dock) - 25px);min-height:410px}
-}
+.studio .projectPicker,.newFileDialog select{background:#191d2d;color:#f3f5fd;border:1px solid #626b86;border-radius:7px;padding:5px 8px}
+.studio .projectPicker{min-width:0;width:100%;max-width:260px;text-overflow:ellipsis}
+.newFileDialog label:has(select),.newFileDialog label:has(input){margin-top:12px}
+.newFileDialog select{display:block;width:100%;margin-top:6px}
+.studio aside{overflow:auto}
+.studio aside button{width:100%;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}
+.studio aside summary{display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px;white-space:nowrap}
+.studio aside summary::before{content:'▸'}
+.studio aside details[open]>summary::before{content:'▾'}
+.studio .folderContents{padding-left:10px}
+.editBar .studioTitle{overflow:hidden;white-space:nowrap}
