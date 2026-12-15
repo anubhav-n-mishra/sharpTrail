@@ -227,3 +227,13 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
 [data-theme=dark] .alpine .sun{fill:#fffaeb}
 [data-theme=dark] .alpine path[fill="#c4b2fc"]{fill:#7667b6}
 [data-theme=dark] .alpine g[fill="#fff4ee"]{opacity:.22}
+
+.studio .newFileDialog{width:min(400px,calc(100% - 32px));background:#25293c;color:#f3f5fd;border:1px solid var(--edge);border-radius:12px;box-shadow:0 16px 48px #0006}
+.newFileDialog form{padding:20px}
+.newFileDialog h3{font-size:17px;margin-bottom:16px}
+.newFileDialog label{display:block;color:#c1c7da}
+.newFileDialog input{margin-top:6px;background:#191d2d;color:inherit;border:1px solid #626b86;border-radius:8px;font:16px var(--mono)}
+.newFileDialog input:focus-visible{outline:2px solid #b59aff;outline-offset:2px}
+.newFileDialog .fileNameError{margin-top:8px;color:#ffb4bf}
+.newFileActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.newFileActions button{padding:8px 12px}

@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useLayoutEffect,useRef,useMemo} from 'react'
+import React,{useState,useEffect,useLayoutEffect,useRef,useMemo,useId} from 'react'
 import {EditorView,keymap,lineNumbers,highlightActiveLine,drawSelection,highlightActiveLineGutter,hoverTooltip} from '@codemirror/view'
 import {EditorState} from '@codemirror/state'
 import {StreamLanguage,syntaxHighlighting,HighlightStyle,bracketMatching,indentOnInput} from '@codemirror/language'
@@ -70,6 +70,8 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  const {files}=data
  const [active,select]=useState('Program.cs'),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
  const editor=useRef(),engine=useMemo(()=>createEngine(),[]),running=useRef(false)
+ const newFileDialog=useRef(),fileNameInput=useRef(),fileNameId=useId()
+ const [fileName,setFileName]=useState('Helper.cs'),[fileNameError,setFileNameError]=useState('')
  const states=useRef(new Map()),inspectionId=useRef(0)
  const [target,move]=useState(null),[inspection,report]=useState(null)
  const [search,updateSearch]=useState({query:'',matchCase:false,request:0})
@@ -82,23 +84,42 @@ export default function Studio({workspace,start,input='',challenge,readme}){
    view.focus()
  },[target])
  useLayoutEffect(()=>{inspectionId.current++;report(null)},[files])
- useEffect(()=>{const esc=e=>{if(e.key==='Escape')expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
+ useEffect(()=>{const esc=e=>{if(e.key==='Escape'&&!newFileDialog.current?.open)expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
  function patch(p){act(old=>({work:{...old.work,[workspace]:{...(old.work[workspace]??data),...p}}}))}
  const names=Object.keys(files)
+ function openNewFile(){
+   newFileDialog.current.showModal()
+   fileNameInput.current.focus()
+   fileNameInput.current.select()
+ }
+ function createFile(e){
+   e.preventDefault()
+   const entered=fileName.trim()
+   const name=entered.endsWith('.cs')?entered:entered+'.cs'
+   if(!/^[a-zA-Z_]\w*\.cs$/.test(name)||names.some(file=>file.toLowerCase()===name.toLowerCase())){
+     setFileNameError('Enter a unique C# file name such as Book.cs.')
+     fileNameInput.current.focus()
+     return
+   }
+   states.current.delete(name)
+   patch({files:{...files,[name]:'public class '+name.slice(0,-3)+'\n{\n}\n'}})
+   select(name)
+   newFileDialog.current.close()
+ }
  function fileOp(op){
  let next={...files}
  if(op==='delete'){
  if(!confirm('Delete '+active+'?'))return
  delete next[active];select('Program.cs')
  }else{
- let name=prompt(op==='add'?'New C# file':'Rename file',op==='add'?'Helper.cs':active)?.trim()
+ let name=prompt('Rename file',active)?.trim()
  if(!name||name===active)return
  if(!name.endsWith('.cs'))name+='.cs'
  if(!/^[a-zA-Z_]\w*\.cs$/.test(name)||names.some(f=>f.toLowerCase()===name.toLowerCase()))return notify('Use a unique C# file name such as Book.cs.')
- next[name]=op==='add'?'public class '+name.slice(0,-3)+'\n{\n}\n':next[active]
+ next[name]=next[active]
  states.current.delete(name)
- if(op==='rename')states.current.set(name,editor.current.state)
- if(op==='rename')delete next[active]
+ states.current.set(name,editor.current.state)
+ delete next[active]
  select(name)
  }
  patch({files:next})
@@ -163,12 +184,28 @@ export default function Studio({workspace,start,input='',challenge,readme}){
    show(tab)
  }
  return <section className={'studio '+(full?'full':'')} onKeyDownCapture={e=>{
+   if(newFileDialog.current?.open)return
    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){
      e.preventDefault()
      e.stopPropagation()
      find()
    }
  }}>
+ <dialog ref={newFileDialog} className="newFileDialog" aria-label="New C# file"
+   onClose={()=>{setFileName('Helper.cs');setFileNameError('')}}>
+   <form onSubmit={createFile}>
+     <h3>New C# file</h3>
+     <label htmlFor={fileNameId}>File name</label>
+     <input ref={fileNameInput} id={fileNameId} value={fileName}
+       aria-invalid={!!fileNameError} aria-describedby={fileNameError?fileNameId+'-error':undefined}
+       onChange={e=>{setFileName(e.target.value);setFileNameError('')}}/>
+     {fileNameError&&<div className="fileNameError" id={fileNameId+'-error'} role="alert">{fileNameError}</div>}
+     <div className="newFileActions">
+       <button type="button" onClick={()=>newFileDialog.current.close()}>Cancel</button>
+       <button type="submit" className="run">Create file</button>
+     </div>
+   </form>
+ </dialog>
  <div className="editBar">
  <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button><span className="grow">SharpTrail <ChevronRight/> C# 14</span>
  <button title="Copy code" onClick={async()=>{try{await navigator.clipboard.writeText(files[active]);notify('Copied')}catch{notify('Clipboard unavailable')}}}><Copy/></button>
@@ -178,9 +215,9 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  </div>
  <div className="workspace">
  {tree&&<aside><small>EXPLORER</small><b><ChevronRight/>SharpTrail</b>{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><FileCode2/>{n}</button>)}
- <button onClick={()=>fileOp('add')}><FilePlus2/>New file</button></aside>}
+ <button onClick={openNewFile}><FilePlus2/>New file</button></aside>}
  <div className="files"><div className="fileTabs">{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><span>C#</span>{n}</button>)}
- <button title="Add file" onClick={()=>fileOp('add')}><FilePlus2/></button>
+ <button title="Add file" onClick={openNewFile}><FilePlus2/></button>
  {active!=='Program.cs'&&<><button title="Rename file" onClick={()=>fileOp('rename')}><PenLine/></button><button title="Delete file" onClick={()=>fileOp('delete')}><Trash2/></button></>}</div>
  <Code active={active} source={files[active]} editor={editor} states={states} inspect={inspect}
    hover={pos=>!busy&&engine.ready?engine.send({mode:'hover',pos,files,file:active}):null}
