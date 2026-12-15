@@ -73,11 +73,14 @@ const escapeIdentifier=name=>keywords.has(name)?'@'+name:name
 const validNamespace=name=>!name||name.split('.').every(part=>identifier.test(part.replace(/^@/,'')))
 const escapeNamespace=name=>name.split('.').map(escapeIdentifier).join('.')
 
-function FolderContents({folder,folders,files,active,select}){
+function FolderContents({folder,folders,files,active,select,requestDelete}){
  return <>
    {folders.filter(path=>parentFolder(path)===folder).map(path=><details key={path} open>
-     <summary><Folder/>{baseName(path)}</summary>
-     <div className="folderContents"><FolderContents folder={path} folders={folders} files={files} active={active} select={select}/></div>
+     <summary><Folder/><span title={path}>{baseName(path)}</span>
+       <button type="button" className="deleteFolder" title={'Delete folder '+path} aria-label={'Delete folder '+path}
+         onClick={e=>{e.preventDefault();requestDelete(path)}}><Trash2/></button>
+     </summary>
+     <div className="folderContents"><FolderContents folder={path} folders={folders} files={files} active={active} select={select} requestDelete={requestDelete}/></div>
    </details>)}
    {files.filter(path=>parentFolder(path)===folder).map(path=><button key={path} title={path}
      className={active===path?'chosen':''} onClick={()=>select(path)}><FileCode2/>{baseName(path)}</button>)}
@@ -88,7 +91,7 @@ export default function Workspace(props){
  return props.workspace==='sandbox'?<SolutionPlayground Editor={Studio} {...props}/>:<Studio {...props}/>
 }
 
-function Studio({workspace,start,input='',challenge,readme,imported,updateImported,exportImported,openSolution,projectPicker,solutionStatus}){
+function Studio({workspace,start,input='',challenge,readme,imported,updateImported,exportImported,openSolution,projectPicker,solutionStatus,containsSolutionAssets}){
  const {s,act,notify}=useApp()
  const initial=useMemo(()=>({files:{'Program.cs':start},input}),[start,input])
  const data=imported??s.work[workspace]??initial
@@ -96,6 +99,8 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
  const {files}=data
  const [active,select]=useState(firstFile),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
  const editor=useRef(),engine=useMemo(()=>createEngine(),[]),running=useRef(false)
+ const deleteFolderDialog=useRef()
+ const [folderToDelete,setFolderToDelete]=useState('')
  const newFileDialog=useRef(),fileNameInput=useRef(),fileNameId=useId()
  const [fileName,setFileName]=useState(''),[fileNameError,setFileNameError]=useState('')
  const [entryType,setEntryType]=useState('file'),[location,setLocation]=useState(''),[namespace,setNamespace]=useState('')
@@ -111,7 +116,7 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
    view.focus()
  },[target])
  useLayoutEffect(()=>{inspectionId.current++;report(null)},[files])
- useEffect(()=>{const esc=e=>{if(e.key==='Escape'&&!newFileDialog.current?.open)expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
+ useEffect(()=>{const esc=e=>{if(e.key==='Escape'&&!newFileDialog.current?.open&&!deleteFolderDialog.current?.open)expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
  function patch(p){if(imported)return updateImported(p);act(old=>({work:{...old.work,[workspace]:{...(old.work[workspace]??data),...p}}}))}
  const names=Object.keys(files)
  const folderSet=new Set(data.folders??[])
@@ -162,6 +167,30 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
      select(path)
    }
    newFileDialog.current.close()
+ }
+ const withinFolder=(path,folder)=>path===folder||path.startsWith(folder+'/')
+ const folderFileCount=names.filter(name=>withinFolder(name,folderToDelete)).length
+ function requestDelete(folder){
+   if(containsSolutionAssets?.(folder)){
+     notify('This folder contains other solution files. Export the solution to manage them locally.')
+     return
+   }
+   if(names.every(name=>withinFolder(name,folder))){
+     notify('Keep at least one C# file in the project.')
+     return
+   }
+   setFolderToDelete(folder)
+   deleteFolderDialog.current.showModal()
+ }
+ function deleteFolder(e){
+   e.preventDefault()
+   const remaining=names.filter(name=>!withinFolder(name,folderToDelete))
+   if(!remaining.length)return
+   for(const name of names)if(withinFolder(name,folderToDelete))states.current.delete(name)
+   if(!remaining.includes(active))select(remaining.includes('Program.cs')?'Program.cs':remaining[0])
+   patch({files:Object.fromEntries(remaining.map(name=>[name,files[name]])),
+     folders:(data.folders??[]).filter(folder=>!withinFolder(folder,folderToDelete))})
+   deleteFolderDialog.current.close()
  }
  function fileOp(op){
  let next={...files}
@@ -244,7 +273,7 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
    show(tab)
  }
  return <section className={'studio '+(full?'full':'')} onKeyDownCapture={e=>{
-   if(newFileDialog.current?.open)return
+   if(newFileDialog.current?.open||deleteFolderDialog.current?.open)return
    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){
      e.preventDefault()
      e.stopPropagation()
@@ -273,6 +302,16 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
      </div>
    </form>
  </dialog>
+ <dialog ref={deleteFolderDialog} className="newFileDialog" aria-label="Delete folder">
+   <form onSubmit={deleteFolder}>
+     <h3>Delete folder?</h3>
+     <p>Delete <strong>{folderToDelete}</strong> and its contents ({folderFileCount} C# {folderFileCount===1?'file':'files'})?</p>
+     <div className="newFileActions">
+       <button type="button" onClick={()=>deleteFolderDialog.current.close()}>Cancel</button>
+       <button type="submit" className="confirmFolderDelete">Delete folder</button>
+     </div>
+   </form>
+ </dialog>
  <div className="editBar">
  <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button>{openSolution}<span className="grow studioTitle">{projectPicker||<>SharpTrail <ChevronRight/> C# 14</>}</span>
  <button title="Copy code" onClick={async()=>{try{await navigator.clipboard.writeText(files[active]);notify('Copied')}catch{notify('Clipboard unavailable')}}}><Copy/></button>
@@ -282,7 +321,7 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
  </div>
  <div className="workspace">
  {tree&&<aside><small>EXPLORER</small><b><ChevronRight/>{imported?baseName(imported.path).replace(/\.csproj$/i,''):'SharpTrail'}</b>
- <FolderContents folder="" folders={folders} files={names} active={active} select={select}/>
+ <FolderContents folder="" folders={folders} files={names} active={active} select={select} requestDelete={requestDelete}/>
  <button onClick={()=>openEntry('file')}><FilePlus2/>New file</button>
  <button onClick={()=>openEntry('folder')}><FolderPlus/>New folder</button></aside>}
  <div className="files"><div className="fileTabs">{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><span>C#</span>{n}</button>)}
