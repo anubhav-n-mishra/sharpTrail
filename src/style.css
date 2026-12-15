@@ -238,7 +238,8 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
 .newFileActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .newFileActions button{padding:8px 12px}
 
-.studio .projectPicker,.newFileDialog select{background:#191d2d;color:#f3f5fd;border:1px solid #626b86;border-radius:7px;padding:5px 8px}
+.studio .projectPicker,.newFileDialog select{color-scheme:dark;background:#191d2d;color:#f3f5fd;border:1px solid #626b86;border-radius:7px;padding:5px 8px}
+.studio .projectPicker option,.newFileDialog select option{background:#191d2d;color:#f3f5fd}
 .studio .projectPicker{min-width:0;width:100%;max-width:260px;text-overflow:ellipsis}
 .newFileDialog label:has(select),.newFileDialog label:has(input){margin-top:12px}
 .newFileDialog select{display:block;width:100%;margin-top:6px}
