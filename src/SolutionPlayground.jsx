@@ -142,7 +142,8 @@ export function SolutionPlayground({Editor,...props}){
  return <>
    <input ref={picker} type="file" aria-label="Solution folder files" hidden webkitdirectory="" disabled={loading} onChange={open}/>
    {showSolution&&project?
-     <Editor key={revision+':'+project.path} {...props} {...toolbar} imported={project} updateImported={patch} exportImported={()=>download(solution)}/>:
+     <Editor key={revision+':'+project.path} {...props} {...toolbar} imported={project} updateImported={patch}
+       containsSolutionAssets={folder=>Object.keys(solution.assets).some(path=>path.startsWith(folderOf(project.path)+folder+'/'))} exportImported={()=>download(solution)}/>:
      <Editor key="playground" {...props} {...toolbar}/>}
  </>
 }
