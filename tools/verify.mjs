@@ -1,7 +1,7 @@
 import {preview} from 'vite'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync} from 'node:fs'
 import {unzipSync} from 'fflate'
 // Managed browsers can reject DLL downloads before the compiler starts.
 const boot=readFileSync('dist/runtime/dotnet.js','utf8')
@@ -175,15 +175,27 @@ try{
  console.log('Practice and offline compiler passed')
  await page.context().setOffline(false)
  await go('playground')
- mkdirSync('tmp/solution-test/App/Models',{recursive:true})
- mkdirSync('tmp/solution-test/Library',{recursive:true})
- writeFileSync('tmp/solution-test/Learn.slnx','<Solution><Folder Name="/Examples/"><Project Path="App/App.csproj" /></Folder><Project Path="Library/Library.csproj" /></Solution>')
- writeFileSync('tmp/solution-test/App/App.csproj','<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>')
- writeFileSync('tmp/solution-test/Library/Library.csproj','<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Example" Version="1.0.0" /></ItemGroup></Project>')
- writeFileSync('tmp/solution-test/App/Start.cs','class Start { static void Main() => Console.WriteLine(Answer.Value); }')
- writeFileSync('tmp/solution-test/App/Models/Answer.cs','class Answer { public const int Value = 42; }')
- writeFileSync('tmp/solution-test/Library/Book.cs','public class Book {}')
- await page.getByLabel('Open solution folder').setInputFiles('tmp/solution-test')
+ const solutionFiles={
+   "Learn.slnx": "<Solution><Folder Name=\"/Examples/\"><Project Path=\"App/App.csproj\" /></Folder><Project Path=\"Library/Library.csproj\" /></Solution>",
+   "App/App.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>",
+   "Library/Library.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup><PackageReference Include=\"Example\" Version=\"1.0.0\" /></ItemGroup></Project>",
+   "App/Start.cs": "class Start { static void Main() => Console.WriteLine(Answer.Value); }",
+   "App/Models/Answer.cs": "class Answer { public const int Value = 42; }",
+   "Library/Book.cs": "public class Book {}"
+ }
+ const folderInput=page.getByLabel('Open solution folder')
+ assert.equal(await folderInput.getAttribute('webkitdirectory'),'')
+ // Supply the same relative file paths that Chromium's folder picker returns.
+ await folderInput.evaluate((input,entries)=>{
+   const selection=new DataTransfer()
+   for(const [path,content] of Object.entries(entries)){
+     const file=new File([content],path.split('/').at(-1))
+     Object.defineProperty(file,'webkitRelativePath',{value:'solution-test/'+path})
+     selection.items.add(file)
+   }
+   input.files=selection.files
+   input.dispatchEvent(new Event('change',{bubbles:true}))
+ },solutionFiles)
  const projectPicker=page.getByLabel('C# project',{exact:true})
  await projectPicker.waitFor()
  await press('Run')
