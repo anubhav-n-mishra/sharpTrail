@@ -250,3 +250,10 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
 .studio aside details[open]>summary::before{content:'▾'}
 .studio .folderContents{padding-left:10px}
 .editBar .studioTitle{overflow:hidden;white-space:nowrap}
+
+.studio aside summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}
+.studio aside summary .deleteFolder{flex:none;width:auto;padding:4px}
+.studio aside summary .deleteFolder:hover{color:#ffb4bf}
+.studio .confirmFolderDelete{background:#a62d49;color:white}
+.studio .confirmFolderDelete:hover{background:#8d233c;color:white}
+.newFileDialog strong{overflow-wrap:anywhere}
