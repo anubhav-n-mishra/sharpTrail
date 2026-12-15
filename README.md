@@ -12,6 +12,12 @@ SharpTrail is a free, open-source C# course created by [Anubhav Mishra](https://
 
 ![SharpTrail learning path, progress and playground shortcuts](docs/sharptrail.png)
 
+## C# fundamentals
+
+Open **Learn → C# fundamentals** to search 42 topics, follow the checklist or review the revision sheet. Start with [the roadmap](https://sharp.kuroex.in/#fundamentals), try the [dispatch simulator](https://sharp.kuroex.in/#fundamentals/dispatch), then use the [bank account project](https://sharp.kuroex.in/#fundamentals/bank-accounts) to test your design.
+
+The 90 original lessons have a second runnable example, an output walkthrough, four-choice predictions and a worked exercise. The original and variation keep independent editor state. The fundamentals track uses stable topic slugs and stores its checklist and quiz scores alongside your existing progress.
+
 ## What you can do
 
 - Follow 90 lessons across 18 stages. Predict output, edit working examples and keep notes.
@@ -47,7 +53,7 @@ Import the repository with the project root set to its top-level directory. The 
 
 ## Contribute
 
-Run `npm test` with Chrome installed after building the compiler. The suite checks the application, offline behavior, lesson examples and practice solutions. See [Contributing](CONTRIBUTING.md) for other browser options.
+Run `npm test` with Chrome installed after building the compiler. The suite checks course navigation, simulators, backups, offline behavior, mobile layouts and compiler results. Roslyn runs the original lessons, variations, fundamental examples, account tests and practice solutions. The harness checks intentional failures separately by diagnostic or exception. With the .NET 10 SDK on PATH, run `node tools/test-projects.mjs` to restore the MSTest and xUnit examples and execute the lesson cases in temporary projects. See [Contributing](CONTRIBUTING.md) for other browser options.
 
 | Goal | Guide |
 | --- | --- |

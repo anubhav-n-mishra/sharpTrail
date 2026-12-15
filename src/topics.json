@@ -1,0 +1,2140 @@
+[
+  {
+    "id": "visual-studio",
+    "title": "Visual Studio and the project system",
+    "lesson": 0,
+    "what": "A solution groups projects. A .csproj defines the SDK, target framework and NuGet dependencies for one project. Program.cs is an ordinary source file, conventionally the starting point.",
+    "how": "Build and run a Console App targeting .NET 10. IntelliSense reads project symbols and package metadata as you type. Test Explorer discovers and executes tests from test projects. In Visual Studio choose Create a new project → Console App, select .NET 10, and open Program.cs in Solution Explorer. Use Manage NuGet Packages to add libraries. In Eclipse the Package Explorer, build path and Maven or Gradle play similar roles. Key bindings vary by profile.",
+    "syntax": "dotnet new sln -n Learn\ndotnet new console -n App --framework net10.0\ndotnet sln Learn.slnx add App/App.csproj\ndotnet run --project App",
+    "code": "Console.WriteLine(\"Project ready\");",
+    "answer": "Project ready",
+    "trap": "Opening only Program.cs in a text editor leaves the project context behind. A NuGet package is declared in the project and restored before building.",
+    "exercise": "Find your target framework and launch the program without the debugger.",
+    "solution": "Open the .csproj and find <TargetFramework>net10.0</TargetFramework>. Use Ctrl+F5 or dotnet run.",
+    "input": "",
+    "section": "Getting started",
+    "reference": "https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-ide",
+    "comparison": [
+      [
+        "Task",
+        "Visual Studio defaults",
+        "Eclipse Java defaults"
+      ],
+      [
+        "Run with debugger",
+        "F5",
+        "F11"
+      ],
+      [
+        "Run normally",
+        "Ctrl+F5",
+        "Ctrl+F11"
+      ],
+      [
+        "Toggle line breakpoint",
+        "F9",
+        "Ctrl+Shift+B for a Java line breakpoint"
+      ],
+      [
+        "Step over / into / return",
+        "F10 / F11 / Shift+F11",
+        "F6 / F5 / F7"
+      ],
+      [
+        "Tests and completion",
+        "Test Explorer and IntelliSense",
+        "JUnit view and Content Assist (Ctrl+Space)"
+      ]
+    ],
+    "variant": {
+      "code": "Console.WriteLine(Environment.Version.Major);",
+      "answer": "10",
+      "reason": "Check which runtime runs the code. The major component identifies .NET 10."
+    },
+    "quiz": {
+      "prompt": "Which command runs the project without starting a debugging session?",
+      "correct": "Ctrl+F5",
+      "alternatives": [
+        "F5",
+        "F9",
+        "F11"
+      ],
+      "reason": "Ctrl+F5 launches normally. F5 launches under the debugger, F9 toggles a breakpoint and F11 steps into a call."
+    }
+  },
+  {
+    "id": "compilation",
+    "title": "C# source, IL and Main",
+    "lesson": 2,
+    "what": "C# is a statically typed language for writing applications on .NET. Roslyn checks C# source and emits a managed assembly containing IL and metadata. The CLR loads it. In a typical desktop run, the JIT compiles methods to native code when needed. WebAssembly and ahead-of-time publishing use other execution paths.",
+    "how": "Both top-level statements and an explicit static Main give the application an entry point. Use a loop and a condition to see % and == decide which values reach the output.",
+    "syntax": "static void Main() { /* statements */ }",
+    "code": "class Program\n{\n    static void Main()\n    {\n        for (int n = 1; n <= 4; n++)\n            if (n % 2 == 0)\n                Console.WriteLine(n);\n    }\n}",
+    "answer": "2\n4",
+    "trap": "Top-level statements take precedence over explicit Main and belong before declarations in one file. % computes a remainder.",
+    "exercise": "Rewrite the program with top-level statements.",
+    "solution": "Remove the class and Main braces, leaving the for and if statements unchanged.",
+    "input": "",
+    "section": "Getting started",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/standard/managed-execution-process",
+    "comparison": [
+      [
+        "Concept",
+        "C#",
+        "Java / C++"
+      ],
+      [
+        "Execution",
+        "IL is loaded by the CLR",
+        "Java generally uses JVM bytecode. C++ normally builds native code."
+      ],
+      [
+        "Entry",
+        "Top-level statements or static Main",
+        "Java launcher entry depends on Java version. C++ uses a free main function."
+      ],
+      [
+        "Dispatch",
+        "Mark base methods virtual",
+        "Java instance dispatch is generally virtual. C++ uses virtual explicitly."
+      ]
+    ],
+    "diagram": [
+      "C# source",
+      "Roslyn",
+      "IL + metadata",
+      "CLR",
+      "JIT / execution"
+    ],
+    "variant": {
+      "code": "for (int n = 1; n <= 4; n++)\n    if (n % 2 == 0)\n        Console.WriteLine(n);",
+      "answer": "2\n4",
+      "reason": "The remainder is zero at 2 and 4. The compiler creates the entry point for these top-level statements."
+    },
+    "quiz": {
+      "prompt": "Which numbers reach WriteLine?",
+      "correct": "2\n4",
+      "alternatives": [
+        "1\n3",
+        "1\n2\n3\n4",
+        "2"
+      ],
+      "reason": "The remainder of 2 and 4 when divided by two is zero. The inclusive bound allows 4."
+    }
+  },
+  {
+    "id": "types",
+    "title": "Types, copies and numeric conversion",
+    "lesson": 5,
+    "what": "Value assignment copies a value. Reference assignment copies a reference, so both variables can refer to one array. Storage location depends on context and runtime implementation. For a booking system, copying the number of available seats gives a snapshot. Sharing the list of bookings lets each caller observe later edits.",
+    "how": "Signed integers include sbyte, short, int and long. Unsigned equivalents are byte, ushort, uint and ulong. Use U, L, F and M literal suffixes for uint, long, float and decimal when needed. Double is the usual unsuffixed fractional type. A cast to int truncates. Convert.ToInt32(double) rounds to nearest with ties to even. Integer division truncates toward zero. Casting after division cannot recover a lost fraction. decimal uses base-ten arithmetic, useful for prices. Use bool for truth, char for a UTF-16 code unit and string for immutable text. A cast from double to int drops the fraction toward zero. For 2.5 and 3.5, the even neighbors are 2 and 4 respectively. The ?? operator supplies a fallback only for null.",
+    "syntax": "int n = (int)5.9;\nint? missing = null;\nint value = missing ?? 0;",
+    "code": "int a = 10;\nint b = a;\nb = 20;\nConsole.WriteLine(a);\nint[] items = [10, 20];\nint[] alias = items;\nalias[0] = 99;\nConsole.WriteLine(items[0]);\nConsole.WriteLine((int)5.9);\nConsole.WriteLine(Convert.ToInt32(5.9));\nConsole.WriteLine(Convert.ToInt32(2.5));\nConsole.WriteLine(5 / 2);\nConsole.WriteLine(int.TryParse(\"x\", out _));",
+    "answer": "10\n99\n5\n6\n2\n2\nFalse",
+    "trap": "Parse throws on invalid input. TryParse returns false. Convert includes overload-specific conversions. var infers a static type, object uses the base type and dynamic defers member binding until runtime.",
+    "exercise": "Make the division produce 2.5.",
+    "solution": "Use 5 / 2.0 so the division operates on double values.",
+    "input": "",
+    "section": "Types and data",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types",
+    "comparison": [
+      [
+        "Operation",
+        "C#",
+        "Java / C++"
+      ],
+      [
+        "Assignment",
+        "Copies value or reference",
+        "Java primitives and references are similar. C++ object assignment often copies the object."
+      ],
+      [
+        "Nullability",
+        "Nullable value types and annotated reference types",
+        "Java uses reference null and optional wrappers. C++ uses pointers and optional values."
+      ],
+      [
+        "Conversion",
+        "(int)5.9 gives 5. Convert.ToInt32(5.9) gives 6.",
+        "Java and C++ casts of this value to int truncate."
+      ],
+      [
+        "Integer widths",
+        "8, 16, 32, 64 bits for sbyte through long. The corresponding unsigned types start at zero.",
+        "Java byte is signed. C++ offers fixed widths such as int32_t when supported."
+      ],
+      [
+        "Text to number",
+        "int.Parse(\"7\") returns 7. TryParse reports failure without a format exception.",
+        "Java Integer.parseInt throws on malformed text. C++ from_chars returns an error code."
+      ]
+    ],
+    "diagram": [
+      "Value: a = 10",
+      "b receives a copy",
+      "Change b only",
+      "Reference: two variables",
+      "One shared array"
+    ],
+    "variant": {
+      "code": "int[] a = [10, 20];\nint[] b = a;\nb[0] = 99;\nConsole.WriteLine(a[0]);\nConsole.WriteLine(5 / 2.0);\nConsole.WriteLine(Convert.ToInt32(3.5));\nConsole.WriteLine(int.Parse(\"42\"));\nint? missing = null;\nConsole.WriteLine(missing ?? 0);",
+      "answer": "99\n2.5\n4\n42\n0",
+      "reason": "The alias changes the first element. Floating-point division keeps the fraction. Of 3 and 4, the even neighbor is 4."
+    },
+    "quiz": {
+      "prompt": "Which pair appears first?",
+      "correct": "10\n99",
+      "alternatives": [
+        "20\n99",
+        "10\n10",
+        "20\n10"
+      ],
+      "reason": "The integer is copied independently. Both array references lead to the element that was changed to 99."
+    }
+  },
+  {
+    "id": "arrays",
+    "title": "One-dimensional, rectangular and jagged arrays",
+    "lesson": 11,
+    "what": "A one-dimensional array is a sequence. A rectangular array has a fixed length per dimension. A jagged array contains independent row arrays of different lengths.",
+    "how": "Use Length for total element count, Rank for dimensions and GetLength(d) for a rectangular dimension. Traverse a matrix with nested loops. For a jagged array, check each row’s own Length. Array.Sort, Reverse, IndexOf and Copy cover common one-dimensional operations. For a seating chart use grid[row, column]. For uneven daily measurements, rows[day][reading] expresses that some days have fewer entries.",
+    "syntax": "int[] line = [1, 2];\nint[,] grid = {{1,2},{3,4}};\nint[][] rows = [[1,2,3], [4,5]];",
+    "code": "int[] line = new int[2];\nint[,] grid = { { 1, 2 }, { 3, 4 } };\nint[][] rows = [[1, 2, 3], [4, 5]];\nConsole.WriteLine(grid[1, 0]);\nConsole.WriteLine(rows[0][2]);\nConsole.WriteLine(line[0]);\nConsole.WriteLine($\"{grid.Length} {grid.Rank} {grid.GetLength(1)}\");",
+    "answer": "3\n3\n0\n4 2 2",
+    "trap": "Indices start at zero. An uninitialized element holds default(T). A newly allocated jagged outer array initially contains null row references.",
+    "exercise": "Print the length of the second jagged row.",
+    "solution": "Use Console.WriteLine(rows[1].Length), which prints 2.",
+    "input": "",
+    "section": "Types and data",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/arrays",
+    "comparison": [
+      [
+        "Shape",
+        "C#",
+        "Java / C++"
+      ],
+      [
+        "Rectangular",
+        "int[,] has two dimensions",
+        "Java uses nested arrays. C++ supports native multidimensional arrays with fixed bounds."
+      ],
+      [
+        "Jagged",
+        "int[][] stores row references",
+        "Java int[][] has the same row structure. C++ can use vector<vector<int>>."
+      ]
+    ],
+    "diagram": [
+      "1D: [1, 2, 3]",
+      "2D: [1, 2] / [3, 4]",
+      "Jagged: [1, 2, 3] / [4, 5]"
+    ],
+    "variant": {
+      "code": "int[, ] grid =\n{\n    {\n        1,\n        2\n    },\n    {\n        3,\n        4\n    }\n};\nfor (int r = 0; r < grid.GetLength(0); r++)\n{\n    for (int c = 0; c < grid.GetLength(1); c++)\n        Console.Write(grid[r, c]);\n    Console.WriteLine();\n}\n\nint[] a = [3, 1, 2];\nArray.Sort(a);\nConsole.WriteLine(Array.IndexOf(a, 3));",
+      "answer": "12\n34\n2",
+      "reason": "The outer counter fixes a row while the inner counter visits each column. After sorting, 3 occupies index 2."
+    },
+    "quiz": {
+      "prompt": "What do the first two array reads return?",
+      "correct": "3\n3",
+      "alternatives": [
+        "2\n3",
+        "2\n5",
+        "3\n5"
+      ],
+      "reason": "Row 1 begins with 3. In the jagged array, row 0 has its third element at index 2."
+    }
+  },
+  {
+    "id": "console",
+    "title": "Console input, output and formatting",
+    "lesson": 3,
+    "what": "Console.Write keeps the cursor on the current line. WriteLine appends a newline. ReadLine returns a line without its terminator, or null at end of input.",
+    "how": "Concatenation joins strings, composite formatting substitutes numbered arguments, and interpolation embeds expressions. Use F2 for two decimal places, \\n for newline, \\t for tab and \\\\ for a literal backslash. Open Input to replace Ada before running again.",
+    "syntax": "Console.WriteLine(\"{0}: {1:F2}\", name, price);\nConsole.WriteLine($\"{name}: {price:F2}\");",
+    "code": "string name = Console.ReadLine() ?? \"Guest\";\nConsole.Write(\"Hi \");\nConsole.WriteLine(name);\nConsole.WriteLine(\"Hello, \" + name);\nConsole.WriteLine(\"Hello, {0}\", name);\nConsole.WriteLine($\"Hello, {name}\");",
+    "answer": "Hi Ada\nHello, Ada\nHello, Ada\nHello, Ada",
+    "trap": "ReadLine returns text. Parse or TryParse before arithmetic. Use invariant culture when numeric output is a machine-readable format.",
+    "exercise": "Use an empty-input fallback for a blank line.",
+    "solution": "After reading, use if (string.IsNullOrWhiteSpace(name)) name = \"Guest\";",
+    "input": "Ada",
+    "section": "Types and data",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/interpolated",
+    "variant": {
+      "code": "string? line = Console.ReadLine();\nstring name = string.IsNullOrWhiteSpace(line) ? \"Guest\" : line;\nConsole.WriteLine($\"{name} owes {2.5m:F2}\");",
+      "answer": "Guest owes 2.50",
+      "reason": "An empty input stream selects Guest. F2 displays two fractional digits."
+    },
+    "quiz": {
+      "prompt": "How many lines does the example print with Ada as input?",
+      "correct": "4",
+      "alternatives": [
+        "3",
+        "5",
+        "6"
+      ],
+      "reason": "Write adds no newline. Its output shares a line with Ada, and three more WriteLine calls print the three formats."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Console.WriteLine adds a newline. ReadLine reads one complete line.",
+        "System.out.println and BufferedReader.readLine play similar roles.",
+        "Use std::cout with a newline and std::getline for a line of input."
+      ]
+    ]
+  },
+  {
+    "id": "classes",
+    "title": "Classes, fields and object references",
+    "lesson": 15,
+    "what": "A class defines a reference type. An instance owns its instance fields. Two variables can refer to the same instance and see the same changes.",
+    "how": "Use new to create an object. Target-typed new() omits the type name when an assignment or argument provides it.",
+    "syntax": "Counter count = new();\nCounter alias = count;",
+    "code": "Counter first = new();\nCounter second = first;\nsecond.Value = 7;\nConsole.WriteLine(first.Value);\nclass Counter\n{\n    public int Value;\n}",
+    "answer": "7",
+    "trap": "var x = new() has no target type. Public mutable fields are useful for this demonstration, while production state often belongs behind properties.",
+    "exercise": "Make second independent.",
+    "solution": "Use Counter second = new();. first.Value then prints 0.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes",
+    "variant": {
+      "code": "Counter first = new();\nCounter second = new();\nsecond.Value = 7;\nConsole.WriteLine(first.Value);\nclass Counter\n{\n    public int Value;\n}",
+      "answer": "0",
+      "reason": "Two new expressions create independent instances. Only second receives the assignment."
+    },
+    "quiz": {
+      "prompt": "What does first.Value print?",
+      "correct": "7",
+      "alternatives": [
+        "0",
+        "1",
+        "A null reference error"
+      ],
+      "reason": "The assignment copies the object reference. Both names reach the same field."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Assigning a class variable copies an object reference.",
+        "Class variables also hold references. Assigning null leaves no object to call.",
+        "Assigning an ordinary class object uses its assignment operator. Pointers or references support shared access."
+      ]
+    ]
+  },
+  {
+    "id": "methods",
+    "title": "Methods, parameters and returns",
+    "lesson": 12,
+    "what": "A method groups behavior behind a named contract. Parameters receive input and return transfers a result back to the caller. A void method returns no result.",
+    "how": "Expression bodies compact a single expression. Named arguments bind by name, and optional parameters provide a default when omitted. In Add(10), the missing argument takes its default. In Add(b:20, a:10), the names tell the compiler which value belongs to each parameter.",
+    "syntax": "static int Add(int a, int b = 1) => a + b;",
+    "code": "Console.WriteLine(Add(10));\nConsole.WriteLine(Add(b: 20, a: 10));\nstatic int Add(int a, int b = 1) => a + b;",
+    "answer": "11\n30",
+    "trap": "An optional default is supplied by the caller. Changing a library default does not change already compiled callers.",
+    "exercise": "Make the default increment five.",
+    "solution": "Use static int Add(int a, int b = 5) => a + b;. Add(10) then returns 15.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/methods",
+    "variant": {
+      "code": "Console.WriteLine(Add(10));\nstatic int Add(int a, int b = 5) => a + b;",
+      "answer": "15",
+      "reason": "The omitted second argument supplies 5."
+    },
+    "quiz": {
+      "prompt": "What do the two Add calls return?",
+      "correct": "11\n30",
+      "alternatives": [
+        "10\n30",
+        "11\n21",
+        "30\n11"
+      ],
+      "reason": "The first call supplies 1 by default. The named arguments in the second call bind a to 10 and b to 20."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Named arguments and optional defaults can share one declaration.",
+        "Overloads often supply defaults. Arguments are positional.",
+        "Default arguments are supported. Normal calls use positional arguments."
+      ]
+    ]
+  },
+  {
+    "id": "constructors",
+    "title": "Regular constructors and this",
+    "lesson": 16,
+    "what": "A constructor initializes a new instance. It has the type name and no return type. C# supplies a parameterless constructor for an ordinary class with no declared instance constructor.",
+    "how": "Use this to refer to the current object and distinguish a member from a similarly named parameter.",
+    "syntax": "public Student(string name, int age) { this.name = name; Age = age; }",
+    "code": "var student = new Student(\"Ada\", 18);\nConsole.WriteLine($\"{student.Name} {student.Age}\");\nclass Student\n{\n    public string Name { get; }\n    public int Age { get; }\n\n    public Student(string name, int age)\n    {\n        this.Name = name;\n        this.Age = age;\n    }\n}",
+    "answer": "Ada 18",
+    "trap": "After declaring a parameterized instance constructor, new Student() needs an explicit parameterless overload.",
+    "exercise": "Make age optional.",
+    "solution": "Declare public Student(string name, int age = 18) and keep the constructor body.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors",
+    "comparison": [
+      [
+        "Form",
+        "Student declaration",
+        "How Name and Age become properties"
+      ],
+      [
+        "Regular",
+        "Student(string name, int age) { … }",
+        "Assign members inside the block."
+      ],
+      [
+        "Expression-bodied",
+        "Student(string name, int age) => …",
+        "Assign members in a single expression."
+      ],
+      [
+        "Primary",
+        "class Student(string name, int age)",
+        "Define each property and initialize it from the parameter."
+      ]
+    ],
+    "mistake": {
+      "code": "_=new Student();\nclass Student { public Student(string name) {} }",
+      "diagnostic": "CS7036",
+      "reason": "Declaring the parameterized constructor suppresses the implicit parameterless one."
+    },
+    "variant": {
+      "code": "var s = new Student(\"Ada\");\nConsole.WriteLine(s.Age);\nclass Student\n{\n    public int Age { get; }\n\n    public Student(string name, int age = 18)\n    {\n        Age = age;\n    }\n}",
+      "answer": "18",
+      "reason": "The caller passes the name and the optional age supplies 18."
+    }
+  },
+  {
+    "id": "expression-constructors",
+    "title": "Expression-bodied constructors",
+    "lesson": 16,
+    "what": "An expression-bodied constructor performs one expression after any constructor initializer. It has the same role as a constructor with a block.",
+    "how": "Assign two related members with tuple assignment. Compare the syntax to the regular Student constructor from the previous topic.",
+    "syntax": "public Student(string name, int age) => (Name, Age) = (name, age);",
+    "code": "var student = new Student(\"Ada\", 18);\nConsole.WriteLine($\"{student.Name} {student.Age}\");\nclass Student\n{\n    public string Name { get; }\n    public int Age { get; }\n\n    public Student(string name, int age) => (Name, Age) = (name, age);\n}",
+    "answer": "Ada 18",
+    "trap": "Use a block when validation needs branching or multiple steps. The arrow does not return an instance explicitly.",
+    "exercise": "Rewrite the constructor as a block.",
+    "solution": "Use { Name = name; Age = age; } in place of the arrow expression.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/statements-expressions-operators/expression-bodied-members",
+    "comparison": [
+      [
+        "Form",
+        "Student declaration",
+        "How Name and Age become properties"
+      ],
+      [
+        "Regular",
+        "Student(string name, int age) { … }",
+        "Assign members inside the block."
+      ],
+      [
+        "Expression-bodied",
+        "Student(string name, int age) => …",
+        "Assign members in a single expression."
+      ],
+      [
+        "Primary",
+        "class Student(string name, int age)",
+        "Define each property and initialize it from the parameter."
+      ]
+    ],
+    "variant": {
+      "code": "var s = new Student(\"Ada\", 18);\nConsole.WriteLine(s.Name);\nclass Student\n{\n    public string Name { get; }\n    public int Age { get; }\n\n    public Student(string name, int age)\n    {\n        Name = name;\n        Age = age;\n    }\n}",
+      "answer": "Ada",
+      "reason": "A block assigns the same two properties in separate statements."
+    },
+    "quiz": {
+      "prompt": "Which statement describes the tuple assignment?",
+      "correct": "It initializes both properties.",
+      "alternatives": [
+        "It returns a tuple from the constructor.",
+        "It creates a second Student.",
+        "It swaps two Student objects."
+      ],
+      "reason": "The names on the left receive the values in corresponding positions on the right. Constructors have no return type."
+    }
+  },
+  {
+    "id": "primary-constructors",
+    "title": "Primary constructors and records",
+    "lesson": 16,
+    "what": "Primary constructor parameters are in scope throughout the class. An ordinary class does not automatically expose parameters as properties. A positional record generates properties for positional parameters.",
+    "how": "Explicitly assign Name and Age in Student. Use a positional record when its value-oriented equality and generated members fit the data model.",
+    "syntax": "class Student(string name, int age) { public string Name { get; } = name; }\nrecord StudentRecord(string Name, int Age);",
+    "code": "var a = new Student(\"Ada\", 18);\nvar b = new StudentRecord(\"Ada\", 18);\nConsole.WriteLine($\"{a.Name} {a.Age}\");\nConsole.WriteLine($\"{b.Name} {b.Age}\");\nclass Student(string name, int age)\n{\n    public string Name { get; } = name;\n    public int Age { get; } = age;\n}\n\nrecord StudentRecord(string Name, int Age);",
+    "answer": "Ada 18\nAda 18",
+    "trap": "a.name does not become accessible just because name appears in the type declaration. A secondary class constructor must delegate to the primary constructor.",
+    "exercise": "Try comparing two records with the same data.",
+    "solution": "Console.WriteLine(b == new StudentRecord(\"Ada\",18)); prints True.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/tutorials/primary-constructors",
+    "comparison": [
+      [
+        "Regular",
+        "Expression-bodied",
+        "Primary"
+      ],
+      [
+        "Student(string name, int age) { Name = name; Age = age; }",
+        "Student(string name, int age) => (Name, Age) = (name, age);",
+        "class Student(string name, int age) with property initializers"
+      ],
+      [
+        "Assign in the body",
+        "Assign with one expression",
+        "Expose parameters through explicit properties"
+      ]
+    ],
+    "variant": {
+      "code": "Console.WriteLine(new StudentRecord(\"Ada\", 18) == new StudentRecord(\"Ada\", 18));\nrecord StudentRecord(string Name, int Age);",
+      "answer": "True",
+      "reason": "The two record instances compare equal because their positional data matches."
+    },
+    "quiz": {
+      "prompt": "Which member does the positional record generate?",
+      "correct": "A public Age property",
+      "alternatives": [
+        "A private Age method",
+        "A public age field",
+        "An implicit conversion to int"
+      ],
+      "reason": "The positional record parameter Age generates a property. The ordinary class defines its own Age property explicitly."
+    }
+  },
+  {
+    "id": "structs",
+    "title": "Structs and value copies",
+    "lesson": 17,
+    "what": "A struct represents a value. Assignment copies its fields. Class assignment copies the reference to an object.",
+    "how": "Use a small Point struct to see independent copies. Prefer immutable structs when callers could accidentally mutate a copy.",
+    "syntax": "struct Point { public int X; }",
+    "code": "Point p1 = new()\n{\n    X = 10\n};\nPoint p2 = p1;\np2.X = 99;\nConsole.WriteLine(p1.X);\nstruct Point\n{\n    public int X;\n}",
+    "answer": "10",
+    "trap": "Copying a struct with reference fields copies those references. It does not deep-copy the objects they point to.",
+    "exercise": "Change Point to a class and predict the result.",
+    "solution": "Both variables then share the same Point instance and the output becomes 99.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct",
+    "variant": {
+      "code": "Point p1 = new()\n{\n    X = 10\n};\nPoint p2 = p1;\np2.X = 99;\nConsole.WriteLine(p1.X);\nclass Point\n{\n    public int X;\n}",
+      "answer": "99",
+      "reason": "Changing Point from struct to class makes p2 share the object."
+    },
+    "quiz": {
+      "prompt": "What is p1.X after p2.X changes?",
+      "correct": "10",
+      "alternatives": [
+        "99",
+        "0",
+        "109"
+      ],
+      "reason": "The Point struct was copied before p2 changed. Only the copy gets 99."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Struct assignment copies fields. A reference field still points to its original object.",
+        "A record is a reference type even though its equality is based on components.",
+        "A struct has public members by default. Copy behavior depends on its members and copy operations."
+      ]
+    ]
+  },
+  {
+    "id": "enums",
+    "title": "Enums and unnamed values",
+    "lesson": 19,
+    "what": "An enum names integral constants. Its underlying type defaults to int, and its first member defaults to zero. You can supply another integral type and explicit values.",
+    "how": "Use names in comparisons and validate numeric input with Enum.IsDefined where unnamed values are invalid.",
+    "syntax": "enum Status { Pending, Approved, Rejected }\nenum Code : byte { Ok = 10 }",
+    "code": "Console.WriteLine((int)Status.Approved);\nConsole.WriteLine(Enum.IsDefined((Status)99));\nenum Status\n{\n    Pending,\n    Approved,\n    Rejected\n}\n\nenum Code : byte\n{\n    Ok = 10\n}",
+    "answer": "1\nFalse",
+    "trap": "A cast can create an unnamed value. The default enum value is zero even when no member has that value.",
+    "exercise": "Add a named value for 99.",
+    "solution": "Declare Unknown = 99; Enum.IsDefined((Status)99) then returns True.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/enum",
+    "variant": {
+      "code": "Console.WriteLine(Enum.IsDefined((Status)99));\nenum Status\n{\n    Pending,\n    Approved,\n    Rejected,\n    Unknown = 99\n}",
+      "answer": "True",
+      "reason": "The declaration now includes 99."
+    },
+    "quiz": {
+      "prompt": "What is printed for Approved and the unnamed 99?",
+      "correct": "1\nFalse",
+      "alternatives": [
+        "2\nFalse",
+        "1\nTrue",
+        "0\nFalse"
+      ],
+      "reason": "Pending starts at zero, so Approved is 1. A cast to 99 is legal but does not declare a named value."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "An integral cast can create an unnamed value.",
+        "Enum constants are instances. Avoid using ordinal as a permanent external ID.",
+        "enum class scopes enumerators. A fixed underlying type controls the representation."
+      ]
+    ]
+  },
+  {
+    "id": "boxing",
+    "title": "Boxing and exact-type unboxing",
+    "lesson": 5,
+    "what": "Boxing wraps a copy of a value in an object. Unboxing extracts the value using its actual boxed value type.",
+    "how": "Unbox an int first, then use an ordinary numeric conversion to long. A generic List<int> avoids boxing its stored integers.",
+    "syntax": "object box = 10;\nlong value = (long)(int)box;",
+    "code": "object obj = 10;\nConsole.WriteLine((int)obj);\ntry\n{\n    Console.WriteLine((long)obj);\n}\ncatch (InvalidCastException)\n{\n    Console.WriteLine(\"InvalidCastException\");\n}\n\nConsole.WriteLine((long)(int)obj);",
+    "answer": "10\nInvalidCastException\n10",
+    "trap": "Casting object directly to long asks for a boxed long, even if the boxed int could normally widen to long.",
+    "exercise": "Box a long instead. Which cast now succeeds?",
+    "solution": "object obj = 10L makes (long)obj valid and (int)obj invalid.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing",
+    "diagram": [
+      "int value 10",
+      "object holding a boxed Int32",
+      "(int)obj recovers 10",
+      "(long)10 widens the integer"
+    ],
+    "mistake": {
+      "code": "object box=10; Console.WriteLine((long)box);",
+      "runtimeError": "InvalidCastException",
+      "reason": "The box stores an int, so unboxing as long fails."
+    },
+    "variant": {
+      "code": "object obj = 10L;\nConsole.WriteLine((long)obj);",
+      "answer": "10",
+      "reason": "The L suffix gives the boxed literal type long, so the long cast can unbox it."
+    },
+    "comparison": [
+      [
+        "Operation",
+        "Java",
+        "C++"
+      ],
+      [
+        "Box an int",
+        "Autoboxing can use Integer",
+        "Ordinary copies need no managed wrapper"
+      ],
+      [
+        "Recover the value",
+        "An Integer can unbox to int",
+        "std::any_cast<int> checks an exact stored type"
+      ]
+    ]
+  },
+  {
+    "id": "access",
+    "title": "Access modifiers and assembly boundaries",
+    "lesson": 15,
+    "what": "public exposes a member, private limits access to its type, protected to its type and derived types, and internal to the assembly. protected internal means either relationship. private protected requires both derivation and the same assembly. file restricts a top-level type to its source file.",
+    "how": "Top-level types default to internal. Class members default to private. Access through a public method lets a type enforce its invariants.",
+    "syntax": "public int Read() => count;\nprivate int count;",
+    "code": "Console.WriteLine(new Counter().Read());\nclass Counter\n{\n    private int count = 10;\n    public int Read() => count;\n}",
+    "answer": "10",
+    "trap": "An assembly is the compiled output, not a namespace. Sharing a namespace does not grant internal access across assemblies.",
+    "exercise": "What happens if a caller accesses count?",
+    "solution": "new Counter().count produces CS0122. Expose only the operations the caller needs.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/access-modifiers",
+    "mistake": {
+      "code": "Console.WriteLine(new Counter().count);\nclass Counter { private int count=10; }",
+      "diagnostic": "CS0122",
+      "reason": "Private members are inaccessible from the calling type."
+    },
+    "variant": {
+      "code": "var c = new Counter();\nc.Increment();\nConsole.WriteLine(c.Read());\nclass Counter\n{\n    private int count;\n    public void Increment() => count++;\n    public int Read() => count;\n}",
+      "answer": "1",
+      "reason": "The caller changes private state through a public operation."
+    },
+    "comparison": [
+      [
+        "Modifier",
+        "Same assembly",
+        "Other assemblies"
+      ],
+      [
+        "public",
+        "All callers",
+        "All callers"
+      ],
+      [
+        "private",
+        "Declaring type",
+        "No general access"
+      ],
+      [
+        "internal",
+        "All callers",
+        "No general access"
+      ],
+      [
+        "protected",
+        "Type and descendants",
+        "Descendants"
+      ],
+      [
+        "protected internal",
+        "All callers",
+        "Descendants"
+      ],
+      [
+        "private protected",
+        "Type and descendants",
+        "No general access"
+      ]
+    ]
+  },
+  {
+    "id": "properties",
+    "title": "Properties and validation",
+    "lesson": 15,
+    "what": "A property presents member syntax while running accessors. get returns the current value and set receives the proposed value through value.",
+    "how": "A private field lets the setter enforce a rule before committing a change. Here a negative age leaves the previous age intact.",
+    "syntax": "public int Age { get => age; set { if (value >= 0) age = value; } }",
+    "code": "var s = new Student();\ns.Age = 22;\ns.Age = -10;\nConsole.WriteLine(s.Age);\nclass Student\n{\n    private int age;\n    public int Age\n    {\n        get => age;\n        set\n        {\n            if (value >= 0)\n                age = value;\n        }\n    }\n}",
+    "answer": "22",
+    "trap": "Do not assign Age = value inside its own setter. That calls the setter again.",
+    "exercise": "Print the new value after assigning 0.",
+    "solution": "Add s.Age = 0; Console.WriteLine(s.Age);. A nonnegative zero is accepted.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties",
+    "diagram": [
+      "Setter receives value",
+      "Check age ≥ 0",
+      "Write private storage",
+      "Getter reads storage"
+    ],
+    "variant": {
+      "code": "var s = new Student\n{\n    Age = 22\n};\ns.Age = 0;\nConsole.WriteLine(s.Age);\nclass Student\n{\n    int age;\n    public int Age\n    {\n        get => age;\n        set\n        {\n            if (value >= 0)\n                age = value;\n        }\n    }\n}",
+      "answer": "0",
+      "reason": "Zero satisfies the inclusive comparison."
+    },
+    "comparison": [
+      [
+        "Property style",
+        "Storage",
+        "Validation"
+      ],
+      [
+        "Manual",
+        "You declare a field",
+        "Write accessors yourself"
+      ],
+      [
+        "Automatic",
+        "Compiler supplies a field",
+        "Default accessors"
+      ],
+      [
+        "C# 14 field",
+        "Compiler supplies a field",
+        "Validate before assigning field"
+      ]
+    ],
+    "quiz": {
+      "prompt": "Which value survives the second assignment?",
+      "correct": "22",
+      "alternatives": [
+        "-10",
+        "0",
+        "12"
+      ],
+      "reason": "The negative assignment takes no action, leaving the previous valid value in the private field."
+    }
+  },
+  {
+    "id": "auto-properties",
+    "title": "Auto-properties, init and required",
+    "lesson": 15,
+    "what": "An auto-property gets compiler-generated storage. A get-only auto-property can be assigned at declaration or in the constructor. private set allows later changes inside the type.",
+    "how": "Use init to allow initialization without later reassignment, required to demand initialization at normal creation sites, and a computed property when the value derives from other state.",
+    "syntax": "public required string Name { get; init; }\npublic int Total => Price * Count;",
+    "code": "var item = new Item\n{\n    Name = \"Book\",\n    Count = 2\n};\nConsole.WriteLine($\"{item.Name}: {item.Total}\");\nclass Item\n{\n    public required string Name { get; init; }\n    public int Price { get; } = 6;\n    public int Count { get; init; }\n    public int Total => Price * Count;\n    public int Views { get; private set; }\n}",
+    "answer": "Book: 12",
+    "trap": "required does not prove the value is meaningful. An object initializer runs after the constructor.",
+    "exercise": "Make Count changeable after initialization.",
+    "solution": "Use public int Count { get; set; } and assign item.Count = 3. Total becomes 18.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/auto-implemented-properties",
+    "variant": {
+      "code": "var item = new Item\n{\n    Count = 2\n};\nitem.Count = 3;\nConsole.WriteLine(item.Total);\nclass Item\n{\n    public int Count { get; set; }\n    public int Total => 6 * Count;\n}",
+      "answer": "18",
+      "reason": "The getter computes a fresh total after Count changes."
+    },
+    "quiz": {
+      "prompt": "What is Total after the initializer?",
+      "correct": "12",
+      "alternatives": [
+        "6",
+        "2",
+        "0"
+      ],
+      "reason": "The getter multiplies Price by Count on each read. Count is 2 when the getter runs."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "An init accessor restricts reassignment after initialization.",
+        "A final field can be assigned during construction. Records expose component accessors.",
+        "A const data member is initialized during construction. A getter can expose it."
+      ]
+    ]
+  },
+  {
+    "id": "field-properties",
+    "title": "C# 14 field-backed properties",
+    "lesson": 15,
+    "what": "C# 14 lets an accessor refer to compiler-generated storage with the contextual keyword field. This combines automatic storage with custom accessor bodies. Here value means the proposed input, while field holds the last accepted age. A setter can reject input without destroying that saved age.",
+    "how": "Use get; for the default getter and add validation only to the setter. This has the same age behavior as the manual backing field example.",
+    "syntax": "public int Age { get; set { if (value >= 0) field = value; } }",
+    "code": "var s = new Student();\ns.Age = 22;\ns.Age = -10;\nConsole.WriteLine(s.Age);\nclass Student\n{\n    public int Age\n    {\n        get;\n        set\n        {\n            if (value >= 0)\n                field = value;\n        }\n    }\n}",
+    "answer": "22",
+    "trap": "Within an accessor, field has special meaning. Use @field to refer to an existing member named field. Older language versions cannot compile this syntax.",
+    "exercise": "Change the lower bound to 18.",
+    "solution": "Check if (value >= 18) field = value;. An assignment of 17 leaves 22 unchanged.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/field",
+    "diagram": [
+      "Setter receives value",
+      "Validate",
+      "Generated field",
+      "Getter reads field"
+    ],
+    "variant": {
+      "code": "var s = new Student\n{\n    Age = 22\n};\ns.Age = 17;\nConsole.WriteLine(s.Age);\nclass Student\n{\n    public int Age\n    {\n        get;\n        set\n        {\n            if (value >= 18)\n                field = value;\n        }\n    }\n}",
+      "answer": "22",
+      "reason": "The rejected update never reaches the backing storage."
+    },
+    "quiz": {
+      "prompt": "Which assignment writes to field?",
+      "correct": "Only 22",
+      "alternatives": [
+        "Only -10",
+        "Both assignments",
+        "Neither assignment"
+      ],
+      "reason": "Only 22 passes the nonnegative check. The implicit getter reads that same backing field."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "field names compiler-provided storage inside an accessor.",
+        "A setter commonly writes a private field through this.",
+        "A setter function can validate before assigning a private data member."
+      ]
+    ]
+  },
+  {
+    "id": "indexers",
+    "title": "Indexers and noninteger keys",
+    "lesson": 11,
+    "what": "An indexer gives a type bracket access. this introduces the indexer and getter/setter accessors decide how a key maps to storage.",
+    "how": "Overload indexers with different parameter types. A string key may address named entries instead of numeric positions.",
+    "syntax": "public int this[int index] { get => values[index]; set => values[index] = value; }",
+    "code": "var c = new Catalog();\nc[0] = 100;\nc[\"featured\"] = 200;\nConsole.WriteLine(c[0]);\nConsole.WriteLine(c[\"featured\"]);\nclass Catalog\n{\n    int[] items = new int[2];\n    Dictionary<string, int> names = new();\n    public int this[int i] { get => items[i]; set => items[i] = value; }\n\n    public int this[string key] { get => names[key]; set => names[key] = value; }\n}",
+    "answer": "100\n200",
+    "trap": "The implementation determines validation and missing-key behavior. Direct array access throws for out-of-range indices.",
+    "exercise": "Make missing string keys read as zero.",
+    "solution": "Replace the string getter with get => names.GetValueOrDefault(key);.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/indexers/",
+    "variant": {
+      "code": "var c = new Catalog();\nConsole.WriteLine(c[\"missing\"]);\nclass Catalog\n{\n    Dictionary<string, int> data = new();\n    public int this[string key] => data.GetValueOrDefault(key);\n}",
+      "answer": "0",
+      "reason": "An absent key receives the default int value instead of throwing."
+    },
+    "quiz": {
+      "prompt": "Which values do the two keys retrieve?",
+      "correct": "100\n200",
+      "alternatives": [
+        "200\n200",
+        "100\n100",
+        "0\n200"
+      ],
+      "reason": "An int key goes to the array. A string key goes to a separate dictionary."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "this[int i] exposes bracket syntax with an optional setter.",
+        "Collections typically use get(i) and set(i, value).",
+        "Overload operator[] for bracket access. The return type controls whether callers can assign."
+      ]
+    ]
+  },
+  {
+    "id": "static-state",
+    "title": "Static state and initialization",
+    "lesson": 15,
+    "what": "A static member belongs to a type, with independent static state for each closed generic type. An instance member belongs to an object.",
+    "how": "Static field initializers run before the explicit static constructor body. The static constructor runs once before the first instance or relevant static access. Then each instance constructor executes independently.",
+    "syntax": "static Counter() { Console.WriteLine(\"Static\"); }\npublic Counter() { Count++; }",
+    "code": "_ = new Counter();\n_ = new Counter();\n_ = new Counter();\nConsole.WriteLine(Counter.Count);\nclass Counter\n{\n    public static int Count { get; private set; }\n\n    static Counter() => Console.WriteLine(\"Static\");\n    public Counter()\n    {\n        Count++;\n        Console.WriteLine(\"Instance\");\n    }\n}",
+    "answer": "Static\nInstance\nInstance\nInstance\n3",
+    "trap": "A static constructor has no access modifier or parameters and cannot be called directly.",
+    "exercise": "Create one more Counter.",
+    "solution": "Add _ = new Counter(); before printing Count. It prints another Instance, followed by 4.",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/static-constructors",
+    "diagram": [
+      "Shared Counter.Count = 3",
+      "First instance increments 0 → 1",
+      "Second instance increments 1 → 2",
+      "Third instance increments 2 → 3"
+    ],
+    "variant": {
+      "code": "new Counter();\nnew Counter();\nclass Counter\n{\n    static Counter() => Console.WriteLine(\"Static constructor\");\n    public Counter() => Console.WriteLine(\"Instance constructor\");\n}",
+      "answer": "Static constructor\nInstance constructor\nInstance constructor",
+      "reason": "The type initializes once. Each new expression still initializes an instance."
+    },
+    "quiz": {
+      "prompt": "How often does the static constructor execute for three instances?",
+      "correct": "Once",
+      "alternatives": [
+        "Twice",
+        "Three times",
+        "Never"
+      ],
+      "reason": "Type initialization occurs once. The instance constructor increments the shared counter on each of the three creations."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "One type-level field is shared by all instances of a closed type.",
+        "Static fields belong to the loaded class. Generic type arguments are typically erased.",
+        "Static data members are shared per class. Different template specializations can have separate storage."
+      ]
+    ]
+  },
+  {
+    "id": "static-methods",
+    "title": "Static methods, const and readonly",
+    "lesson": 5,
+    "what": "A static method has no implicit instance. A static class cannot be instantiated. const is a compile-time constant, readonly restricts assignment to initialization or an appropriate constructor, and static readonly stores one runtime-initialized value per type.",
+    "how": "Group stateless calculations in a static class. Choose readonly state when a value must come from runtime initialization.",
+    "syntax": "const int Scale = 2;\nstatic readonly int Offset = ReadOffset();",
+    "code": "Console.WriteLine(Rules.Price(10));\nConsole.WriteLine(new Ticket(7).Id);\nstatic class Rules\n{\n    public const int Scale = 2;\n    public static readonly int Offset = int.Parse(\"3\");\n    public static int Price(int n) => n * Scale + Offset;\n}\n\nclass Ticket\n{\n    public readonly int Id;\n    public Ticket(int id) => Id = id;\n}",
+    "answer": "23\n7",
+    "trap": "Public const values are inlined into callers. readonly on a reference does not make the referenced object immutable.",
+    "exercise": "Make the offset a compile-time value.",
+    "solution": "Change the declaration to public const int Offset = 3;",
+    "input": "",
+    "section": "Members and state",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/readonly",
+    "variant": {
+      "code": "Console.WriteLine(Rules.Offset);\nstatic class Rules\n{\n    public const int Offset = 3;\n}",
+      "answer": "3",
+      "reason": "A literal initializer can be evaluated at compile time."
+    },
+    "quiz": {
+      "prompt": "What does Price(10) return?",
+      "correct": "23",
+      "alternatives": [
+        "20",
+        "26",
+        "13"
+      ],
+      "reason": "Multiplication happens first. The runtime offset adds three to twenty."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "const is compile-time. static readonly can be initialized at runtime.",
+        "static final fields can hold runtime values or compile-time constants.",
+        "constexpr requires constant evaluation for variables. A const object may initialize at runtime."
+      ]
+    ]
+  },
+  {
+    "id": "ref",
+    "title": "ref parameters and aliasing",
+    "lesson": 13,
+    "what": "A value parameter starts with a copy. A ref parameter aliases the caller’s storage so assignment through the parameter updates the original variable.",
+    "how": "Mark both the declaration and the call with ref. Pass variables with compatible types and initialized values. Java passes arguments by value, including references. A C++ int& parameter provides a similar alias to C# ref int.",
+    "syntax": "static void Swap(ref int a, ref int b) => (a,b) = (b,a);",
+    "code": "int a = 10, b = 20;\nByValue(a);\nConsole.WriteLine(a);\nSwap(ref a, ref b);\nConsole.WriteLine($\"{a}/{b}\");\nstatic void ByValue(int n)\n{\n    n = 99;\n}\n\nstatic void Swap(ref int a, ref int b) => (a, b) = (b, a);",
+    "answer": "10\n20/10",
+    "trap": "A literal or ordinary property is not a writable variable that you can pass by ref.",
+    "exercise": "Swap the same variable with itself.",
+    "solution": "Swap(ref a, ref a) leaves its value unchanged because both aliases refer to the same storage.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters",
+    "diagram": [
+      "Caller variable a",
+      "ref aliases a",
+      "Write through parameter",
+      "a changes"
+    ],
+    "variant": {
+      "code": "int x = 10;\nSwap(ref x, ref x);\nConsole.WriteLine(x);\nstatic void Swap(ref int a, ref int b) => (a, b) = (b, a);",
+      "answer": "10",
+      "reason": "Both parameters alias x. Neither assignment can introduce a different value."
+    },
+    "comparison": [
+      [
+        "Modifier",
+        "Before the call",
+        "Inside the method"
+      ],
+      [
+        "ref",
+        "Initialized variable",
+        "Read or replace it"
+      ],
+      [
+        "out",
+        "May be unassigned",
+        "Assign on every normal return"
+      ],
+      [
+        "in",
+        "Initialized input",
+        "Read through a readonly reference"
+      ]
+    ],
+    "quiz": {
+      "prompt": "What do a and b contain after Swap?",
+      "correct": "20/10",
+      "alternatives": [
+        "10/20",
+        "99/20",
+        "20/99"
+      ],
+      "reason": "ByValue receives a copy. Swap aliases both caller variables and evaluates both right-hand values before assigning."
+    }
+  },
+  {
+    "id": "out",
+    "title": "out parameters and TryParse",
+    "lesson": 14,
+    "what": "out hands a writable location to a method. The caller need not initialize it, but the callee must assign it before returning normally. ref requires initialization. in provides read-only by-reference access.",
+    "how": "Use out var for a fresh output variable or out _ to discard an output. Read the Boolean return of TryParse before trusting the result.",
+    "syntax": "static void Calculate(int a,int b,out int sum,out int product) { sum=a+b; product=a*b; }",
+    "code": "Calculate(10, 20, out var sum, out var product);\nConsole.WriteLine($\"{sum}/{product}\");\nConsole.WriteLine(int.TryParse(\"x\", out _));\nstatic void Calculate(int a, int b, out int sum, out int product)\n{\n    sum = a + b;\n    product = a * b;\n}",
+    "answer": "30/200\nFalse",
+    "trap": "An output variable gets a value even when TryParse returns false. That value does not mean parsing succeeded.",
+    "exercise": "Keep only the product.",
+    "solution": "Call Calculate(10,20,out _,out var product); and print product.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/out-parameter-modifier",
+    "variant": {
+      "code": "Calculate(10, 20, out _, out int product);\nConsole.WriteLine(product);\nstatic void Calculate(int a, int b, out int sum, out int product)\n{\n    sum = a + b;\n    product = a * b;\n}",
+      "answer": "200",
+      "reason": "The discard drops the sum while retaining the product."
+    },
+    "quiz": {
+      "prompt": "Which values do the out parameters receive?",
+      "correct": "30/200",
+      "alternatives": [
+        "200/30",
+        "10/20",
+        "30/0"
+      ],
+      "reason": "The method writes the sum to the first location and the product to the second. The later parsing call discards its output."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "out requires assignment on all normal returns.",
+        "Return a result object or record to carry multiple outputs.",
+        "A writable reference can supply output. The compiler generally does not enforce assignment on every return."
+      ]
+    ]
+  },
+  {
+    "id": "params",
+    "title": "params arrays and collections",
+    "lesson": 12,
+    "what": "params makes the last parameter accept zero or more arguments. It can be an array or a supported collection type, including ReadOnlySpan<T> in modern C#.",
+    "how": "Provide an ordinary list of arguments or a collection that fits the parameter. Iterate the collection and return an identity value for an empty input.",
+    "syntax": "static int Sum(params ReadOnlySpan<int> items) { /* iterate */ }",
+    "code": "Console.WriteLine(Sum(1, 2, 3, 4));\nConsole.WriteLine(Sum());\nstatic int Sum(params ReadOnlySpan<int> items)\n{\n    int total = 0;\n    foreach (int n in items)\n        total += n;\n    return total;\n}",
+    "answer": "10\n0",
+    "trap": "Only one params parameter is permitted and it must be last. Return-type differences do not resolve ambiguous overloads.",
+    "exercise": "Pass a collection instead of four separate arguments.",
+    "solution": "Console.WriteLine(Sum([1,2,3,4])); also prints 10.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters",
+    "variant": {
+      "code": "Console.WriteLine(Sum([1, 2, 3, 4]));\nstatic int Sum(params int[] items) => items.Sum();",
+      "answer": "10",
+      "reason": "One array argument supplies all four values."
+    },
+    "quiz": {
+      "prompt": "What does the empty call to Sum return?",
+      "correct": "0",
+      "alternatives": [
+        "1",
+        "10",
+        "It throws"
+      ],
+      "reason": "The empty collection contributes no iterations, leaving total at its initial value of zero."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "A trailing params parameter accepts an expanded sequence.",
+        "A trailing T... parameter uses an array.",
+        "Variadic templates accept a parameter pack. An initializer_list accepts a braced list."
+      ]
+    ]
+  },
+  {
+    "id": "overloads",
+    "title": "Method overloads and signatures",
+    "lesson": 12,
+    "what": "Overloads share a name and differ in parameter signatures. The compiler chooses a candidate using the arguments and conversions available at the call site.",
+    "how": "Introduce overloads for genuinely related operations. Parameter types, order and arity can distinguish methods.",
+    "syntax": "string Show(int value) => \"number\";\nstring Show(string value) => \"text\";",
+    "code": "var p = new Printer();\nConsole.WriteLine(p.Show(2));\nConsole.WriteLine(p.Show(\"2\"));\nclass Printer\n{\n    public string Show(int value) => \"number\";\n    public string Show(string value) => \"text\";\n}",
+    "answer": "number\ntext",
+    "trap": "Return type alone cannot overload a method. A class cannot overload methods solely by changing ref to out or in.",
+    "exercise": "Call Show with a short.",
+    "solution": "Show((short)2) selects Show(int) because short widens to int.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/basic-concepts",
+    "mistake": {
+      "code": "Console.WriteLine(\"Start\");\nclass Printer { public int Show(int x)=>x; public string Show(int x)=>\"\"; }",
+      "diagnostic": "CS0111",
+      "reason": "Return type cannot distinguish these signatures."
+    },
+    "variant": {
+      "code": "Console.WriteLine(new Printer().Show((short)2));\nclass Printer\n{\n    public string Show(int n) => \"number\";\n    public string Show(string s) => \"text\";\n}",
+      "answer": "number",
+      "reason": "short has an implicit numeric conversion to int."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Return type alone cannot select an overload.",
+        "Methods also need distinct parameter signatures. Type erasure can make generic signatures clash.",
+        "Functions cannot overload on return type alone. Const qualification can distinguish member functions."
+      ]
+    ]
+  },
+  {
+    "id": "constructor-overloads",
+    "title": "Constructor overloads",
+    "lesson": 16,
+    "what": "Overloaded constructors provide different ways to create a valid object. The compiler picks one from the arguments, using normal overload-resolution rules.",
+    "how": "Give each overload a single clear purpose, such as loading a default value or accepting an explicit one.",
+    "syntax": "public Student() { Name = \"Guest\"; }\npublic Student(string name) { Name = name; }",
+    "code": "Console.WriteLine(new Student().Name);\nConsole.WriteLine(new Student(\"Ada\").Name);\nclass Student\n{\n    public string Name { get; }\n\n    public Student() => Name = \"Guest\";\n    public Student(string name) => Name = name;\n}",
+    "answer": "Guest\nAda",
+    "trap": "When two overloads accept null through equally good conversions, the call can become ambiguous.",
+    "exercise": "Add an overload that sets a name from an ID.",
+    "solution": "Use public Student(int id) => Name = $\"Student {id}\";.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/using-constructors",
+    "variant": {
+      "code": "Console.WriteLine(new Student(7).Name);\nclass Student\n{\n    public string Name { get; }\n\n    public Student(int id) => Name = $\"Student {id}\";\n    public Student(string name) => Name = name;\n}",
+      "answer": "Student 7",
+      "reason": "The int argument selects the ID constructor."
+    },
+    "quiz": {
+      "prompt": "Which constructor runs for new Student()?",
+      "correct": "The parameterless overload",
+      "alternatives": [
+        "The string overload with null",
+        "Both declared constructors",
+        "A compiler-generated string overload"
+      ],
+      "reason": "An explicit zero-parameter constructor matches the call. It sets Name to Guest."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "new Student(7) binds to a matching constructor.",
+        "Constructors overload by parameter lists.",
+        "Constructors may be overloaded. Mark a converting constructor explicit to restrict implicit conversions."
+      ]
+    ]
+  },
+  {
+    "id": "this-chain",
+    "title": "Constructor chaining with this",
+    "lesson": 16,
+    "what": "A this initializer delegates to another constructor on the same object. Its target completes before the delegating constructor’s body starts.",
+    "how": "Put validation and common initialization in one canonical constructor. Shorter overloads supply defaults.",
+    "syntax": "public Student(string name) : this(name, 18) { }",
+    "code": "_ = new Student(\"Ada\");\nclass Student\n{\n    public Student(string name) : this(name, 18)\n    {\n        Console.WriteLine(\"One parameter\");\n    }\n\n    public Student(string name, int age)\n    {\n        Console.WriteLine(\"Two parameters\");\n    }\n}",
+    "answer": "Two parameters\nOne parameter",
+    "trap": "Chaining is not a method call in the constructor body. A constructor cycle is invalid.",
+    "exercise": "Print the default age in the target constructor.",
+    "solution": "Add Console.WriteLine(age); after Two parameters. The output includes 18 before One parameter.",
+    "input": "",
+    "section": "Parameters and construction",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/using-constructors",
+    "diagram": [
+      "new Student(\"Ada\")",
+      "this(\"Ada\", 18)",
+      "Print Two parameters",
+      "Print One parameter"
+    ],
+    "variant": {
+      "code": "new Student(\"Ada\");\nclass Student\n{\n    public Student(string name) : this(name, 18)\n    {\n        Console.WriteLine(\"One parameter\");\n    }\n\n    public Student(string name, int age)\n    {\n        Console.WriteLine(\"Two parameters\");\n        Console.WriteLine(age);\n    }\n}",
+      "answer": "Two parameters\n18\nOne parameter",
+      "reason": "The delegated constructor receives the default age before the caller body runs."
+    },
+    "quiz": {
+      "prompt": "Which line comes first?",
+      "correct": "Two parameters",
+      "alternatives": [
+        "One parameter",
+        "18",
+        "Ada"
+      ],
+      "reason": "The one-argument constructor delegates through this before its own body runs."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Use : this(name, 18) before the constructor body.",
+        "Use this(name, 18) for a same-class constructor call.",
+        "A delegating constructor names its own class in the initializer list."
+      ]
+    ]
+  },
+  {
+    "id": "ownership",
+    "title": "Aggregation and composition",
+    "lesson": 15,
+    "what": "Both relationships describe HAS-A. Aggregation groups independently owned objects. Composition models a contained part whose lifecycle is controlled by the whole.",
+    "how": "Inject a Teacher into a Department so the same teacher can exist independently. Let Car create and own a private Engine when the engine is an implementation detail.",
+    "syntax": "class Department(Teacher teacher) { /* shared reference */ }\nclass Car { private readonly Engine engine = new(); }",
+    "code": "Teacher teacher = new(\"Ada\");\nvar dept = new Department(teacher);\nConsole.WriteLine(dept.Teacher.Name);\nnew Car().Start();\nrecord Teacher(string Name);\nclass Department(Teacher teacher)\n{\n    public Teacher Teacher { get; } = teacher;\n}\n\nclass Car\n{\n    readonly Engine engine = new();\n    public void Start() => engine.Start();\n}\n\nclass Engine\n{\n    public void Start() => Console.WriteLine(\"Engine running\");\n}",
+    "answer": "Ada\nEngine running",
+    "trap": "A field alone does not prove ownership. Decide who constructs, shares and disposes of the part.",
+    "exercise": "Share a teacher between departments.",
+    "solution": "Create a second Department(teacher) and compare the two Teacher properties with ReferenceEquals.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/",
+    "diagram": [
+      "Department ◇ Teacher",
+      "Car ◆ Engine"
+    ],
+    "variant": {
+      "code": "var t = new Teacher(\"Ada\");\nvar a = new Department(t);\nvar b = new Department(t);\nConsole.WriteLine(ReferenceEquals(a.Teacher, b.Teacher));\nrecord Teacher(string Name);\nrecord Department(Teacher Teacher);",
+      "answer": "True",
+      "reason": "One independently created teacher serves both departments."
+    },
+    "comparison": [
+      [
+        "Relationship",
+        "Meaning",
+        "Example"
+      ],
+      [
+        "Aggregation ◇",
+        "Shared part",
+        "Department and Teacher"
+      ],
+      [
+        "Composition ◆",
+        "Owned part",
+        "Car and Engine"
+      ],
+      [
+        "Association",
+        "Lasting connection",
+        "Student and Advisor"
+      ],
+      [
+        "Dependency",
+        "Temporary use",
+        "Student printing a report"
+      ],
+      [
+        "Inheritance",
+        "Subtype",
+        "Dog and Animal"
+      ]
+    ],
+    "quiz": {
+      "prompt": "Which object does Car create and own?",
+      "correct": "Engine",
+      "alternatives": [
+        "Teacher",
+        "Department",
+        "An additional Car"
+      ],
+      "reason": "Car constructs its own private engine. The department receives an independently created teacher."
+    }
+  },
+  {
+    "id": "association",
+    "title": "Associations and temporary dependencies",
+    "lesson": 15,
+    "what": "An association is a relationship between objects that lasts beyond one operation. A dependency can be temporary, such as using a parameter for one method call.",
+    "how": "Keep an advisor reference when a student has an ongoing advisor. Accept Printer as a method argument when printing is a single action.",
+    "syntax": "void PrintReport(Printer printer) => printer.Print(Name);",
+    "code": "var student = new Student(\"Ada\", new Advisor(\"Bo\"));\nstudent.PrintReport(new Printer());\nConsole.WriteLine(student.Advisor.Name);\nrecord Advisor(string Name);\nrecord Student(string Name, Advisor Advisor)\n{\n    public void PrintReport(Printer printer) => printer.Print(Name);\n}\n\nclass Printer\n{\n    public void Print(string text) => Console.WriteLine(text);\n}",
+    "answer": "Ada\nBo",
+    "trap": "Avoid making Student inherit Printer. Printing is a collaboration rather than a type identity.",
+    "exercise": "Use a different Printer on the next call.",
+    "solution": "Call student.PrintReport(new Printer()); again. The advisor reference remains the same.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/",
+    "diagram": [
+      "Student → Advisor",
+      "Student ⇢ Printer during call"
+    ],
+    "variant": {
+      "code": "var student = new Student();\nstudent.Print(new Printer());\nstudent.Print(new Printer());\nclass Student\n{\n    public void Print(Printer p) => p.Print();\n}\n\nclass Printer\n{\n    public void Print() => Console.WriteLine(\"Report\");\n}",
+      "answer": "Report\nReport",
+      "reason": "Each method call borrows a different printer and retains neither."
+    },
+    "quiz": {
+      "prompt": "Which relationship lasts after PrintReport returns?",
+      "correct": "Student and Advisor",
+      "alternatives": [
+        "Student and Printer",
+        "Printer and Advisor",
+        "Printer and Student.Name"
+      ],
+      "reason": "Advisor is stored on Student. The printer parameter is used only during the call."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "A parameter can be used during a call without retaining a reference.",
+        "An object parameter also carries a reference by value.",
+        "A reference parameter can borrow an object. Its lifetime must cover all uses."
+      ]
+    ]
+  },
+  {
+    "id": "inheritance",
+    "title": "Inheritance and IS-A",
+    "lesson": 18,
+    "what": "A derived class can be used where its base class is expected. C# supports one direct base class, chains of inheritance, and multiple siblings extending one base. A class may implement multiple interfaces.",
+    "how": "Use inheritance when the derived object honors the base contract. Interfaces model additional capabilities without adding a second base class.",
+    "syntax": "class Dog : Animal, ITrainable { /* members */ }",
+    "code": "Animal a = new Dog();\nConsole.WriteLine(a.Name);\nConsole.WriteLine(a is ITrainable);\nclass Animal\n{\n    public string Name => \"Animal\";\n}\n\nclass Mammal : Animal\n{\n}\n\nclass Dog : Mammal, ITrainable\n{\n}\n\nclass Cat : Mammal\n{\n}\n\ninterface ITrainable\n{\n}",
+    "answer": "Animal\nTrue",
+    "trap": "A child inherits accessible members, not base constructors. Avoid inheritance solely to borrow an implementation.",
+    "exercise": "Check a Cat for ITrainable.",
+    "solution": "Console.WriteLine(new Cat() is ITrainable); prints False. Cat does not implement the interface.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance",
+    "diagram": [
+      "Dog → Mammal → Animal",
+      "Cat → Mammal → Animal"
+    ],
+    "variant": {
+      "code": "Animal cat = new Cat();\nConsole.WriteLine(cat is ITrainable);\nclass Animal\n{\n}\n\nclass Cat : Animal\n{\n}\n\ninterface ITrainable\n{\n}",
+      "answer": "False",
+      "reason": "The Cat class inherits Animal without implementing ITrainable."
+    },
+    "quiz": {
+      "prompt": "Why is a is ITrainable true?",
+      "correct": "Dog implements the interface.",
+      "alternatives": [
+        "Every Animal is trainable.",
+        "Mammal is an interface.",
+        "The assignment changes Animal."
+      ],
+      "reason": "The runtime object is a Dog and Dog declares ITrainable, even though a is declared Animal."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "One class base and multiple interfaces are allowed.",
+        "Use extends for the class and implements for interfaces.",
+        "Multiple base classes are possible. A pure abstract class often supplies an interface."
+      ]
+    ]
+  },
+  {
+    "id": "protected",
+    "title": "Protected members and receiver rules",
+    "lesson": 18,
+    "what": "A protected member is accessible inside its declaring class and derived classes. In derived code, instance access through another object requires a receiver typed as the accessing derived class or a subclass.",
+    "how": "A Dog can access the protected member through this or a Dog parameter. An Animal parameter might refer to an incompatible sibling implementation.",
+    "syntax": "class Dog : Animal { public int Read(Dog other) => other.Age; }",
+    "code": "Console.WriteLine(new Dog().Read(new Dog()));\nclass Animal\n{\n    protected int Age = 3;\n}\n\nclass Dog : Animal\n{\n    public int Read(Dog other) => other.Age;\n}",
+    "answer": "3",
+    "trap": "Changing the parameter to Animal is not a way to grant access to every Animal instance. The compiler rejects that receiver.",
+    "exercise": "Change the parameter to Animal and build.",
+    "solution": "The protected access fails with CS1540. Restore Dog other or expose an appropriate public base operation.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/protected",
+    "mistake": {
+      "code": "Console.WriteLine(new Dog().Read(new Dog()));\nclass Animal { protected int Age=3; } class Dog:Animal { public int Read(Animal other)=>other.Age; }",
+      "diagnostic": "CS1540",
+      "reason": "The protected receiver must be typed as Dog or a derived type in this context."
+    },
+    "variant": {
+      "code": "Console.WriteLine(new Dog().Age);\nclass Animal\n{\n    public int Age => 3;\n}\n\nclass Dog : Animal\n{\n}",
+      "answer": "3",
+      "reason": "A public getter permits callers to read age while preventing direct assignment."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Derived access through an instance depends on the receiver type.",
+        "Protected also grants package access. Subclass access across packages has receiver restrictions.",
+        "Protected access is available in derived classes with restrictions on the object expression."
+      ]
+    ]
+  },
+  {
+    "id": "base-chain",
+    "title": "Base constructor order",
+    "lesson": 16,
+    "what": "A derived constructor delegates to a base constructor with base(...). If omitted, the compiler attempts base() by default. The base constructor body runs before the derived constructor body.",
+    "how": "Provide required base arguments in the initializer. This lets the base type establish its state before derived work begins.",
+    "syntax": "public Child(int x) : base(x) { Console.WriteLine(\"Child\"); }",
+    "code": "_ = new Child(100);\nclass Parent\n{\n    public Parent(int x) => Console.WriteLine($\"Parent: {x}\");\n}\n\nclass Child : Parent\n{\n    public Child(int x) : base(x) => Console.WriteLine(\"Child\");\n}",
+    "answer": "Parent: 100\nChild",
+    "trap": "Omitting base(x) requires an accessible parameterless base constructor. Field initializer order is distinct from constructor body order.",
+    "exercise": "Make Parent print 200 while keeping new Child(100).",
+    "solution": "Change the initializer to base(x * 2).",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/base",
+    "diagram": [
+      "new Child(100)",
+      "Parent(100) body",
+      "Child body"
+    ],
+    "variant": {
+      "code": "new Child(100);\nclass Parent\n{\n    public Parent(int x) => Console.WriteLine(x);\n}\n\nclass Child : Parent\n{\n    public Child(int x) : base(x * 2)\n    {\n    }\n}",
+      "answer": "200",
+      "reason": "The initializer doubles the supplied value before entering Parent."
+    },
+    "quiz": {
+      "prompt": "Which line runs first?",
+      "correct": "Parent: 100",
+      "alternatives": [
+        "Child",
+        "Parent: 0",
+        "100"
+      ],
+      "reason": "The base initializer passes 100 to Parent and waits for its body to finish."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "Select the parent constructor with : base(x).",
+        "Use super(x) in the constructor.",
+        "Name the base in the member initializer list, such as Child(int x) : Parent(x) {}."
+      ]
+    ]
+  },
+  {
+    "id": "overriding",
+    "title": "Override, base calls and hiding",
+    "lesson": 18,
+    "what": "A virtual method opts into runtime dispatch. override supplies the derived implementation for that virtual slot. new hides a member under a new declaration selected from the receiver’s static type.",
+    "how": "Call base.Member() inside an override to use the base implementation directly. Mark intentional hiding with new.",
+    "syntax": "public override string Sound() => base.Sound() + \" Bark\";",
+    "code": "Animal a = new Dog();\nConsole.WriteLine(a.Sound());\nConsole.WriteLine(a.Label());\nConsole.WriteLine(((Dog)a).Label());\nclass Animal\n{\n    public virtual string Sound() => \"Animal\";\n    public string Label() => \"Animal\";\n}\n\nclass Dog : Animal\n{\n    public override string Sound() => base.Sound() + \" Bark\";\n    public new string Label() => \"Dog\";\n}",
+    "answer": "Animal Bark\nAnimal\nDog",
+    "trap": "Using new instead of override does not replace the inherited virtual slot when code calls through Animal.",
+    "exercise": "Remove the base sound from the override.",
+    "solution": "Use public override string Sound() => \"Bark\";. Only the first output line changes.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/override",
+    "variant": {
+      "code": "Animal a = new Dog();\nConsole.WriteLine(a.Sound());\nclass Animal\n{\n    public virtual string Sound() => \"Animal\";\n}\n\nclass Dog : Animal\n{\n    public override string Sound() => \"Bark\";\n}",
+      "answer": "Bark",
+      "reason": "The override runs without calling the base implementation."
+    },
+    "quiz": {
+      "prompt": "What does a.Label() return through Animal?",
+      "correct": "Animal",
+      "alternatives": [
+        "Dog",
+        "Animal Bark",
+        "Bark"
+      ],
+      "reason": "Label is hidden. The Animal reference selects the base member even when it holds a Dog."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "An override requires a virtual, abstract or already overridden base method.",
+        "Most instance methods support overriding by default. @Override checks intent.",
+        "A base virtual declaration enables runtime dispatch. override checks the signature."
+      ]
+    ]
+  },
+  {
+    "id": "dispatch",
+    "title": "Runtime polymorphism",
+    "lesson": 18,
+    "what": "The declared receiver type controls available members and overload resolution. The actual object type determines the implementation of the selected virtual slot.",
+    "how": "Use one Animal reference to call different implementations. Contrast overload resolution, member hiding and virtual dispatch in the simulator. In Java, most instance methods are virtual by default. In C++, dispatch through a base pointer or reference requires a virtual function.",
+    "syntax": "Animal a = new Dog();\na.Sound();",
+    "code": "Animal a = new Dog();\nConsole.WriteLine(a.Sound());\na = new Cat();\nConsole.WriteLine(a.Sound());\nAnimal h = new HiddenDog();\nConsole.WriteLine(h.Sound());\nclass Animal\n{\n    public virtual string Sound() => \"Animal\";\n}\n\nclass Dog : Animal\n{\n    public override string Sound() => \"Bark\";\n}\n\nclass Cat : Animal\n{\n    public override string Sound() => \"Meow\";\n}\n\nclass HiddenDog : Animal\n{\n    public new string Sound() => \"Bark\";\n}",
+    "answer": "Bark\nMeow\nAnimal",
+    "trap": "Using dynamic is unnecessary for runtime polymorphism. Virtual dispatch works with normal static typing.",
+    "exercise": "Call the hidden method through HiddenDog.",
+    "solution": "Console.WriteLine(((HiddenDog)h).Sound()); prints Bark.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism",
+    "comparison": [
+      [
+        "Call mechanism",
+        "Decision",
+        "Example"
+      ],
+      [
+        "Overload",
+        "Compile-time arguments",
+        "Show(2) selects Show(int)."
+      ],
+      [
+        "Hide",
+        "Compile-time receiver",
+        "Animal receiver calls the base slot."
+      ],
+      [
+        "Override",
+        "Runtime receiver for virtual slot",
+        "A Dog object supplies the Dog override."
+      ]
+    ],
+    "variant": {
+      "code": "Animal a = new Dog();\nConsole.WriteLine(a.Sound());\nConsole.WriteLine(((Dog)a).Sound());\nclass Animal\n{\n    public virtual string Sound() => \"Animal\";\n}\n\nclass Dog : Animal\n{\n    public new string Sound() => \"Bark\";\n}",
+      "answer": "Animal\nBark",
+      "reason": "The cast changes the declared receiver type of the second call. Hiding makes that difference observable."
+    },
+    "quiz": {
+      "prompt": "What does the original program print?",
+      "correct": "Bark\nMeow\nAnimal",
+      "alternatives": [
+        "Bark\nMeow\nBark",
+        "Animal\nAnimal\nAnimal",
+        "Meow\nBark\nAnimal"
+      ],
+      "reason": "Dog and Cat override the virtual slot. HiddenDog declares a separate method, so the last Animal receiver calls Animal.Sound."
+    }
+  },
+  {
+    "id": "abstract",
+    "title": "Abstract classes and shared state",
+    "lesson": 18,
+    "what": "An abstract class can hold state and constructors, but callers cannot instantiate it. Abstract methods name operations that concrete descendants must implement or inherit an implementation for.",
+    "how": "Store shared facts in the base and require a derived implementation for the behavior that differs by shape.",
+    "syntax": "abstract class Shape { public abstract double Area(); }",
+    "code": "Shape s = new Circle(5);\nConsole.WriteLine(s.Area().ToString(\"F2\", System.Globalization.CultureInfo.InvariantCulture));\nabstract class Shape(string name)\n{\n    public string Name { get; } = name;\n\n    public abstract double Area();\n}\n\nclass Circle(double radius) : Shape(\"Circle\")\n{\n    public override double Area() => Math.PI * radius * radius;\n}",
+    "answer": "78.54",
+    "trap": "Abstract members have no body. The constructor still executes when constructing a descendant.",
+    "exercise": "Add a square with side length five.",
+    "solution": "class Square(double side) : Shape(\"Square\") { public override double Area() => side * side; } produces 25.00.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/abstract",
+    "variant": {
+      "code": "Shape square = new Square(5);\nConsole.WriteLine(square.Area().ToString(\"F2\"));\nabstract class Shape\n{\n    public abstract double Area();\n}\n\nclass Square(double side) : Shape\n{\n    public override double Area() => side * side;\n}",
+      "answer": "25.00",
+      "reason": "Square supplies the missing contract with side multiplied by itself."
+    },
+    "quiz": {
+      "prompt": "What is the formatted area of a radius-five circle?",
+      "correct": "78.54",
+      "alternatives": [
+        "31.42",
+        "25.00",
+        "15.71"
+      ],
+      "reason": "Area is π × 5 × 5. The F2 formatter rounds to two decimal places."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "An abstract class can share constructors and require abstract methods.",
+        "Abstract classes can also contain concrete behavior and fields.",
+        "An unimplemented pure virtual function makes a class abstract."
+      ]
+    ]
+  },
+  {
+    "id": "interfaces",
+    "title": "Interfaces, payments and dependency injection",
+    "lesson": 18,
+    "what": "An interface defines a capability shared by unrelated types. A class can implement several interfaces. Default interface members can supply behavior available through an interface reference.",
+    "how": "Inject IPayment into Checkout. Replace the payment implementation at the point of construction without modifying Checkout. Java interfaces also support default methods. C++ commonly models a contract with a pure abstract base class.",
+    "syntax": "class Checkout(IPayment payment) { public void Purchase() => payment.Pay(10); }",
+    "code": "new Checkout(new Upi()).Purchase();\nnew Checkout(new Card()).Purchase();\nIPayment payment = new Card();\nConsole.WriteLine(payment.Currency());\ninterface IPayment\n{\n    void Pay(int amount);\n    string Currency() => \"INR\";\n}\n\nclass Upi : IPayment\n{\n    public void Pay(int amount) => Console.WriteLine($\"UPI {amount}\");\n}\n\nclass Card : IPayment\n{\n    public void Pay(int amount) => Console.WriteLine($\"Card {amount}\");\n}\n\nclass Checkout(IPayment payment)\n{\n    public void Purchase() => payment.Pay(10);\n}",
+    "answer": "UPI 10\nCard 10\nINR",
+    "trap": "An interface does not provide ordinary instance fields or constructors. Use an abstract base class for shared instance state and initialization.",
+    "exercise": "Add a cash implementation without changing Checkout.",
+    "solution": "class Cash : IPayment { public void Pay(int amount) => Console.WriteLine($\"Cash {amount}\"); }",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces",
+    "comparison": [
+      [
+        "Feature",
+        "Abstract class",
+        "Interface"
+      ],
+      [
+        "State",
+        "Owns instance fields and constructors",
+        "Declares a contract without ordinary instance storage"
+      ],
+      [
+        "Composition",
+        "Only one direct base class",
+        "Several interfaces can be implemented"
+      ],
+      [
+        "Typical use",
+        "Share initialization and invariants",
+        "Swap independent implementations"
+      ]
+    ],
+    "variant": {
+      "code": "new Checkout(new Cash()).Purchase();\ninterface IPayment\n{\n    void Pay(int amount);\n}\n\nclass Cash : IPayment\n{\n    public void Pay(int amount) => Console.WriteLine($\"Cash {amount}\");\n}\n\nclass Checkout(IPayment payment)\n{\n    public void Purchase() => payment.Pay(10);\n}",
+      "answer": "Cash 10",
+      "reason": "Checkout uses only the IPayment contract, so a third payment type needs no change to Purchase."
+    },
+    "quiz": {
+      "prompt": "Which change adds cash payments while preserving Checkout?",
+      "correct": "Implement IPayment in Cash.",
+      "alternatives": [
+        "Inherit from Checkout.",
+        "Replace the interface with Card.",
+        "Add a second base class to Upi."
+      ],
+      "reason": "Checkout asks for an IPayment. A new implementation satisfies that contract without changing its caller."
+    }
+  },
+  {
+    "id": "explicit-interface",
+    "title": "Explicit interface implementations",
+    "lesson": 18,
+    "what": "A single object can serve two contracts with identical method signatures. Explicit implementations qualify each member with the interface name.",
+    "how": "Convert the object to the desired interface. Dispatch chooses the implementation of that contract on the same object.",
+    "syntax": "void IA.Show() { /* IA behavior */ }\n((IA)panel).Show();",
+    "code": "var panel = new Panel();\n((IA)panel).Show();\n((IB)panel).Show();\ninterface IA\n{\n    void Show();\n}\n\ninterface IB\n{\n    void Show();\n}\n\nclass Panel : IA, IB\n{\n    void IA.Show() => Console.WriteLine(\"A\");\n    void IB.Show() => Console.WriteLine(\"B\");\n}",
+    "answer": "A\nB",
+    "trap": "Explicit implementations have no public keyword and cannot be invoked through the class reference by the unqualified member name.",
+    "exercise": "Try panel.Show() and identify the problem.",
+    "solution": "It reports CS1061. Cast to IA or IB to choose the contract.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation",
+    "diagram": [
+      "Same Panel instance",
+      "IA cast → A",
+      "IB cast → B"
+    ],
+    "variant": {
+      "code": "var p = new Panel();\nIA first = p;\nIB second = p;\nConsole.WriteLine(ReferenceEquals(first, second));\ninterface IA\n{\n    void Show();\n}\n\ninterface IB\n{\n    void Show();\n}\n\nclass Panel : IA, IB\n{\n    void IA.Show()\n    {\n    }\n\n    void IB.Show()\n    {\n    }\n}",
+      "answer": "True",
+      "reason": "Casting selects the interface view while keeping the same object identity."
+    },
+    "quiz": {
+      "prompt": "What do the two interface calls print?",
+      "correct": "A\nB",
+      "alternatives": [
+        "B\nA",
+        "A\nA",
+        "B\nB"
+      ],
+      "reason": "The two casts refer to one object but select separate explicit implementations."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "IA.Show and IB.Show can differ on one object.",
+        "A single public implementation can satisfy compatible signatures. Use adapters for distinct behavior.",
+        "Separate base subobjects can provide different implementations. Select a particular base when needed."
+      ]
+    ]
+  },
+  {
+    "id": "sealed",
+    "title": "Sealed classes and overrides",
+    "lesson": 18,
+    "what": "sealed on a class prevents inheritance. sealed override closes a virtual slot to further overrides while leaving the enclosing class inheritable.",
+    "how": "Seal only when an extension would break the intended contract or the type has no supported extension point.",
+    "syntax": "sealed class Token { }\npublic sealed override string Name() => \"Fixed\";",
+    "code": "Parent p = new Grandchild();\nConsole.WriteLine(p.Name());\nConsole.WriteLine(typeof(Token).IsSealed);\nclass Parent\n{\n    public virtual string Name() => \"Parent\";\n}\n\nclass Child : Parent\n{\n    public sealed override string Name() => \"Fixed\";\n}\n\nclass Grandchild : Child\n{\n}\n\nsealed class Token\n{\n}",
+    "answer": "Fixed\nTrue",
+    "trap": "Marking an override sealed does not stop a grandchild from inheriting the type. It only stops another override of that member.",
+    "exercise": "Try to derive from Token.",
+    "solution": "class Other : Token { } produces CS0509. Use a Token as a member instead.",
+    "input": "",
+    "section": "Object-oriented design",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/sealed",
+    "mistake": {
+      "code": "Console.WriteLine(\"Start\");\nsealed class Token {} class Derived:Token {}",
+      "diagnostic": "CS0509",
+      "reason": "A sealed class cannot be used as a base class."
+    },
+    "variant": {
+      "code": "Console.WriteLine(new Holder().Value.GetType().Name);\nsealed class Token\n{\n}\n\nclass Holder\n{\n    public Token Value { get; } = new();\n}",
+      "answer": "Token",
+      "reason": "A class can contain a sealed type even though it cannot derive from it."
+    },
+    "comparison": [
+      [
+        "C#",
+        "Java",
+        "C++"
+      ],
+      [
+        "sealed restricts inheritance. sealed override blocks further overrides.",
+        "final prevents extension or overriding. Java sealed can permit a specified set of subtypes.",
+        "final can mark a class or a virtual method."
+      ]
+    ]
+  },
+  {
+    "id": "debugger",
+    "title": "Step through a program in Visual Studio",
+    "lesson": 4,
+    "what": "A breakpoint pauses execution before a line. Locals shows variables in the current scope, Autos tracks variables near the current statement, Watch evaluates chosen expressions, and Call Stack shows the chain of active calls.",
+    "how": "Use F9 on the Add call, then F5. F11 steps into Add, F10 steps over a line, and Shift+F11 steps out. Inspect a and b before the call, sum inside Add, and result after it returns. Immediate Window can evaluate expressions. Add a breakpoint condition such as a == 10 to pause only when it is true. In Watch, enter x + y to predict the next assignment. In Immediate, evaluate ? sum after the assignment while the Add frame is active.",
+    "syntax": "int result = Add(a, b); // Set a breakpoint here",
+    "code": "int a = 10, b = 20;\nint result = Add(a, b);\nConsole.WriteLine(result);\nstatic int Add(int x, int y)\n{\n    int sum = x + y;\n    return sum;\n}",
+    "answer": "30",
+    "trap": "A highlighted line is generally the next statement to execute. A local may not have been assigned yet. Evaluating expressions with side effects can change the debug session.",
+    "exercise": "Pause inside Add only when x is 10.",
+    "solution": "Set a conditional breakpoint on int sum = x + y with the condition x == 10, then inspect sum after stepping over the assignment.",
+    "input": "",
+    "section": "Debugging and quality",
+    "reference": "https://learn.microsoft.com/en-us/visualstudio/debugger/debugger-feature-tour",
+    "variant": {
+      "code": "int a = 10, b = 20;\nConsole.WriteLine(Add(a, b));\nstatic int Add(int x, int y)\n{\n    int sum = x + y;\n    Console.WriteLine($\"Inside Add: {sum}\");\n    return sum;\n}",
+      "answer": "Inside Add: 30\n30",
+      "reason": "A trace statement exposes sum before the function returns to its caller."
+    },
+    "quiz": {
+      "prompt": "Where can you inspect sum while Add is active?",
+      "correct": "Locals in the Add frame",
+      "alternatives": [
+        "The project file",
+        "Test Explorer",
+        "The output folder"
+      ],
+      "reason": "Select the Add call frame and step past the assignment. Locals then shows sum as 30."
+    },
+    "comparison": [
+      [
+        "Tool",
+        "What to inspect"
+      ],
+      [
+        "Locals / Autos",
+        "Current scope or values around the active line"
+      ],
+      [
+        "Watch",
+        "Expressions you choose, such as x + y"
+      ],
+      [
+        "Call Stack",
+        "Caller frames and the active method"
+      ],
+      [
+        "Immediate Window",
+        "Evaluate ? sum in the selected frame"
+      ]
+    ]
+  },
+  {
+    "id": "mstest",
+    "title": "MSTest unit and data-driven tests",
+    "lesson": 48,
+    "what": "Arrange inputs, Act by invoking one behavior, and Assert the observed outcome. MSTest discovers public classes and test methods using TestClass and TestMethod.",
+    "how": "Use DataRow cases for the same behavior with different input. TestInitialize and TestCleanup run around each test case. Run tests with dotnet test or Test Explorer.",
+    "syntax": "dotnet new mstest -n Calculator.MSTest --framework net10.0",
+    "code": "Console.WriteLine(Calculator.Add(10, 20));\nstatic class Calculator\n{\n    public static int Add(int a, int b) => a + b;\n}",
+    "answer": "30",
+    "trap": "The editor can run the calculator preview. The test project needs the .NET SDK and NuGet restore.",
+    "exercise": "Add a data row for addition with zero.",
+    "solution": "Add [DataRow(0, 7, 7)] to the parameterized test, then run dotnet test.",
+    "input": "",
+    "section": "Debugging and quality",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-mstest",
+    "comparison": [
+      [
+        "Purpose",
+        "MSTest",
+        "xUnit"
+      ],
+      [
+        "Single test",
+        "TestClass + TestMethod",
+        "Fact"
+      ],
+      [
+        "Rows",
+        "DataRow",
+        "Theory + InlineData"
+      ],
+      [
+        "Per-case lifecycle",
+        "TestInitialize / TestCleanup",
+        "Constructor / IDisposable"
+      ]
+    ],
+    "variant": {
+      "code": "Console.WriteLine(Calculator.Add(0, 7) == 7);\nstatic class Calculator\n{\n    public static int Add(int a, int b) => a + b;\n}",
+      "answer": "True",
+      "reason": "Zero is the identity element for addition. This is the predicate checked by the extra data row."
+    },
+    "quiz": {
+      "prompt": "Which attribute supplies a row of MSTest arguments?",
+      "correct": "DataRow",
+      "alternatives": [
+        "InlineData",
+        "Fact",
+        "TestInitialize"
+      ],
+      "reason": "DataRow supplies arguments to a TestMethod. TestInitialize provides per-case setup."
+    }
+  },
+  {
+    "id": "xunit",
+    "title": "xUnit facts and theories",
+    "lesson": 48,
+    "what": "xUnit uses Fact for a test with no supplied data and Theory for a test run with example data. InlineData provides rows. Assert.Equal takes expected first and actual second.",
+    "how": "Use a constructor for per-test setup and IDisposable.Dispose for synchronous cleanup. Use IAsyncLifetime for asynchronous lifetime hooks, following the installed xUnit version.",
+    "syntax": "dotnet new xunit -n Calculator.Xunit --framework net10.0",
+    "code": "Console.WriteLine(Calculator.Add(10, 20));\nstatic class Calculator\n{\n    public static int Add(int a, int b) => a + b;\n}",
+    "answer": "30",
+    "trap": "Fact does not accept InlineData. A Theory needs test data. The browser runs the calculator example, while SDK test tooling runs the xUnit suite.",
+    "exercise": "Add a row covering two negatives.",
+    "solution": "Add [InlineData(-2, -3, -5)] to the theory.",
+    "input": "",
+    "section": "Debugging and quality",
+    "reference": "https://xunit.net/docs/getting-started/v3/getting-started",
+    "comparison": [
+      [
+        "Purpose",
+        "MSTest",
+        "xUnit"
+      ],
+      [
+        "Single test",
+        "TestClass + TestMethod",
+        "Fact"
+      ],
+      [
+        "Rows",
+        "DataRow",
+        "Theory + InlineData"
+      ],
+      [
+        "Per-case lifecycle",
+        "TestInitialize / TestCleanup",
+        "Constructor / IDisposable"
+      ]
+    ],
+    "variant": {
+      "code": "Console.WriteLine(Calculator.Add(-2, -3) == -5);\nstatic class Calculator\n{\n    public static int Add(int a, int b) => a + b;\n}",
+      "answer": "True",
+      "reason": "Two negatives exercise a different input partition. The expected sum is negative five."
+    },
+    "quiz": {
+      "prompt": "Which pairing runs the xUnit addition cases?",
+      "correct": "Theory and InlineData",
+      "alternatives": [
+        "Fact and DataRow",
+        "TestClass and Theory",
+        "Fact and TestCleanup"
+      ],
+      "reason": "A theory receives arguments from each data source. Fact is for a case without supplied rows."
+    }
+  },
+  {
+    "id": "analyzers",
+    "title": "Compiler diagnostics and analyzers",
+    "lesson": 49,
+    "what": "CS diagnostics come from the compiler. CA rules typically target API use, maintainability and reliability. IDE rules cover code style and editor suggestions. Nullable analysis follows possible null values and issues warnings.",
+    "how": "Enable nullable analysis in the project, configure .NET analyzers with EnableNETAnalyzers and AnalysisLevel, and use EnforceCodeStyleInBuild for eligible style rules. Use dotnet_diagnostic.ID.severity in .editorconfig to control an individual rule. Place the PropertyGroup inside the project’s Project element and save the rules below the comment in a separate .editorconfig. Run dotnet build to see the diagnostics.",
+    "syntax": "<PropertyGroup>\n  <EnableNETAnalyzers>true</EnableNETAnalyzers>\n  <Nullable>enable</Nullable>\n  <AnalysisLevel>latest</AnalysisLevel>\n  <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>\n</PropertyGroup>\n\n# .editorconfig\n[*.cs]\ndotnet_diagnostic.CA1822.severity = warning\ndotnet_diagnostic.IDE0005.severity = suggestion",
+    "code": "#nullable enable\nstring? name = null;\nConsole.WriteLine(name ?? \"Guest\");",
+    "answer": "Guest",
+    "trap": "Disabling warnings leaves the cause in place. Inspect diagnostics in the editor and enforce project configuration with dotnet build.",
+    "exercise": "Change the print to name.Length and build.",
+    "solution": "Nullable analysis reports CS8602. Restore the fallback or branch on name before dereferencing.",
+    "input": "",
+    "section": "Debugging and quality",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview",
+    "variant": {
+      "code": "#nullable enable\nstring? name = null;\nConsole.WriteLine(name?.Length ?? 0);",
+      "answer": "0",
+      "reason": "Conditional access skips Length when name is null. The coalescing expression supplies zero."
+    },
+    "quiz": {
+      "prompt": "Which diagnostic warns about dereferencing a possibly null value?",
+      "correct": "CS8602",
+      "alternatives": [
+        "CS0103",
+        "CA1822",
+        "IDE0005"
+      ],
+      "reason": "CS8602 reports a possible null dereference. Conditional access or a preceding null check protects the operation."
+    },
+    "comparison": [
+      [
+        "Family",
+        "Example",
+        "Meaning"
+      ],
+      [
+        "CS",
+        "CS8602",
+        "Possibly null receiver"
+      ],
+      [
+        "CA",
+        "CA1822",
+        "A member could be static"
+      ],
+      [
+        "IDE",
+        "IDE0005",
+        "Unnecessary using directive"
+      ]
+    ]
+  },
+  {
+    "id": "sonarqube",
+    "title": "SonarQube analysis and quality gates",
+    "lesson": 82,
+    "what": "SonarQube aggregates analysis and coverage over time. A quality gate evaluates configured metrics against thresholds. Compiler and built-in analyzer diagnostics remain useful locally before server analysis.",
+    "how": "Install dotnet-sonarscanner and configure a project on your SonarQube server. Begin hooks into the build. Build and run the tests with coverage collection, then end uploads analysis. Use OpenCover format for the C# OpenCover report setting. Start with a solution containing the Calculator.Xunit project. Install the scanner once, then repeat begin through end on each analysis. Check the quality gate on the server after background processing finishes.",
+    "syntax": "dotnet tool install --global dotnet-sonarscanner\ndotnet add Calculator.Xunit/Calculator.Xunit.csproj package coverlet.collector\n# Set SONAR_TOKEN in a secret store and SONAR_URL to the server URL.\ndotnet sonarscanner begin /k:\"calculator\" /d:sonar.host.url=\"$SONAR_URL\" /d:sonar.token=\"$SONAR_TOKEN\" /d:sonar.cs.opencover.reportsPaths=\"**/coverage.opencover.xml\"\ndotnet build --no-incremental\ndotnet test --no-build --collect:\"XPlat Code Coverage\" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover\ndotnet sonarscanner end /d:sonar.token=\"$SONAR_TOKEN\"",
+    "code": "Console.WriteLine(Calculator.Add(10, 20));\nstatic class Calculator\n{\n    public static int Add(int a, int b) => a + b;\n}",
+    "answer": "30",
+    "trap": "Install coverlet.collector in the test project before collecting. Keep tokens out of source, pasted logs and shell history. A passing build does not establish a passing quality gate.",
+    "exercise": "Check that coverage reached the server.",
+    "solution": "Verify a coverage.opencover.xml file exists, the begin command glob matches it, and the Scanner log reports import before checking the project’s quality gate.",
+    "input": "",
+    "section": "Debugging and quality",
+    "reference": "https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/scanners/dotnet/introduction",
+    "comparison": [
+      [
+        "Capability",
+        "Built-in analyzers",
+        "SonarQube"
+      ],
+      [
+        "Feedback",
+        "Editor and dotnet build",
+        "Server analysis and quality gates"
+      ],
+      [
+        "Coverage",
+        "Collect separately",
+        "Import a coverage report"
+      ],
+      [
+        "Credentials",
+        "None for local analysis",
+        "Token in a local or CI secret store"
+      ]
+    ],
+    "diagram": [
+      "Begin scanner",
+      "Build",
+      "Test + coverage",
+      "End + upload",
+      "Quality gate"
+    ],
+    "variant": {
+      "code": "int covered = 9, total = 10;\nConsole.WriteLine($\"{100 * covered / total}%\");",
+      "answer": "90%",
+      "reason": "This simplified line ratio uses nine covered lines out of ten. The real quality gate uses the server metrics configured for the project."
+    },
+    "quiz": {
+      "prompt": "Why would a successful test run still show no server coverage?",
+      "correct": "A matching coverage report was never imported.",
+      "alternatives": [
+        "Tests always imply full coverage.",
+        "The project lacks a static constructor.",
+        "The quality gate creates reports automatically."
+      ],
+      "reason": "Test success and coverage are separate. The collector must write a supported report that matches the scanner path."
+    }
+  },
+  {
+    "id": "bank-accounts",
+    "title": "Bank account mini-project",
+    "lesson": 18,
+    "what": "Build a ledger of accounts. Every account gets a shared sequence ID and protects its balance from invalid deposits. Use decimal for money.",
+    "how": "Keep account invariants in an abstract Account class. Supply account-specific fees through overrides, inject a fee interface where accounts are used, and provide an indexer for retrieving accounts by ID. First create the two account types, then register them by ID. Test that a rejected deposit cannot change the balance. Finish by implementing withdrawal before opening the solution tests.",
+    "syntax": "abstract class Account { public abstract decimal Fee { get; } }\n// In Bank\npublic Account this[int id] => accounts[id];",
+    "code": "var bank = new Bank();\nvar savings = new Savings(\"Ada\");\nvar checking = new Checking(\"Bo\");\nbank.Add(savings);\nbank.Add(checking);\nsavings.Deposit(100);\nchecking.Deposit(50);\nchecking.Deposit(-2);\nConsole.WriteLine($\"{bank[1].Owner}: {bank[1].Balance}\");\nConsole.WriteLine($\"{bank[2].Owner}: {bank[2].Balance}\");\nConsole.WriteLine(QuoteFee(checking));\nstatic decimal QuoteFee(IFee account) => account.Fee;\ninterface IFee\n{\n    decimal Fee { get; }\n}\n\nabstract class Account(string owner) : IFee\n{\n    static int nextId;\n    public int Id { get; } = ++nextId;\n    public string Owner { get; } = owner;\n    public decimal Balance { get; private set; }\n    public abstract decimal Fee { get; }\n\n    public void Deposit(decimal amount)\n    {\n        if (amount > 0)\n            Balance += amount;\n    }\n}\n\nclass Savings(string owner) : Account(owner)\n{\n    public override decimal Fee => 0;\n}\n\nclass Checking(string owner) : Account(owner)\n{\n    public override decimal Fee => 2;\n}\n\nclass Bank\n{\n    readonly Dictionary<int, Account> accounts = new();\n    public Account this[int id] => accounts[id];\n    public void Add(Account account) => accounts.Add(account.Id, account);\n}",
+    "answer": "Ada: 100\nBo: 50\n2",
+    "input": "",
+    "trap": "Avoid exposing the balance setter publicly. An unknown account ID throws KeyNotFoundException in this design. Static IDs are process-local and reset when the program restarts.",
+    "exercise": "Add TryWithdraw(decimal amount) and test success, insufficient funds, zero, and a negative amount. Keep the balance unchanged for rejected withdrawals.",
+    "solution": "Inside Account: public bool TryWithdraw(decimal amount) { if (amount <= 0 || amount > Balance) return false; Balance -= amount; return true; }. Arrange a 100 deposit, act with a withdrawal of 30, and assert true and balance 70. Next withdraw 101, 0 and -1. Assert false and a balance of 70 after each attempt.",
+    "reference": "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/",
+    "diagram": [
+      "Bank → accounts by ID",
+      "Account → owns balance",
+      "Savings / Checking → fee overrides",
+      "Tests → verify balance invariants"
+    ],
+    "variant": {
+      "code": "var bank = new Bank();\nvar s = new Savings(\"Ada\");\nvar c = new Checking(\"Bo\");\nbank.Add(s);\nbank.Add(c);\ns.Deposit(100);\ns.Deposit(-5);\nCheck(bank[s.Id] == s && s.Id != c.Id);\nCheck(s.Balance == 100 && c.Fee == 2 && s.Fee == 0);\nCheck(s.TryWithdraw(30) && s.Balance == 70);\nforeach (decimal amount in new decimal[]\n{\n    101,\n    0,\n    -1\n}\n\n)\n    Check(!s.TryWithdraw(amount) && s.Balance == 70);\nConsole.WriteLine(\"6 checks passed\");\nstatic void Check(bool ok)\n{\n    if (!ok)\n        throw new Exception(\"Account invariant failed\");\n}\n\ninterface IFee\n{\n    decimal Fee { get; }\n}\n\nabstract class Account(string owner) : IFee\n{\n    static int nextId;\n    public int Id { get; } = ++nextId;\n    public string Owner { get; } = owner;\n    public decimal Balance { get; private set; }\n    public abstract decimal Fee { get; }\n\n    public bool TryWithdraw(decimal amount)\n    {\n        if (amount <= 0 || amount > Balance)\n            return false;\n        Balance -= amount;\n        return true;\n    }\n\n    public void Deposit(decimal amount)\n    {\n        if (amount > 0)\n            Balance += amount;\n    }\n}\n\nclass Savings(string owner) : Account(owner)\n{\n    public override decimal Fee => 0;\n}\n\nclass Checking(string owner) : Account(owner)\n{\n    public override decimal Fee => 2;\n}\n\nclass Bank\n{\n    readonly Dictionary<int, Account> accounts = new();\n    public Account this[int id] => accounts[id];\n    public void Add(Account account) => accounts.Add(account.Id, account);\n}",
+      "answer": "6 checks passed",
+      "reason": "The tests check account identity, fee overrides, rejected deposits, a successful withdrawal and three invalid withdrawals. Each failed withdrawal must preserve the prior balance."
+    },
+    "quiz": {
+      "prompt": "What balance remains after the rejected deposit?",
+      "correct": "50",
+      "alternatives": [
+        "48",
+        "52",
+        "0"
+      ],
+      "reason": "The deposit guard ignores negative amounts. Reading the fee through IFee does not deduct it from the account."
+    },
+    "comparison": [
+      [
+        "Action",
+        "Expected balance",
+        "Why"
+      ],
+      [
+        "Deposit 100",
+        "100",
+        "Positive deposits apply"
+      ],
+      [
+        "Withdraw 30",
+        "70",
+        "The balance covers it"
+      ],
+      [
+        "Withdraw 101, 0 or -1",
+        "70",
+        "Each rejected withdrawal leaves the account intact"
+      ]
+    ]
+  }
+]

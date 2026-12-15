@@ -1,0 +1,480 @@
+.trackLink,
+.topicNav,
+.stepActions,
+.trackFilters,
+.examples,
+.trackIntro,
+.trackFilters label,
+.topicRow a,
+.trackStats,
+.sim label,
+.shapes,
+.memory > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trackLink {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  padding: 18px 22px;
+  width: 100%;
+  color: var(--text);
+}
+.trackLink small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.trackLink > svg,
+.topicText > small,
+.trackIntro small,
+.topicRow a span,
+.topicNav a,
+.trackStats strong,
+.examples [aria-pressed='true'],
+.trackFilters button[aria-pressed='true'] {
+  color: var(--purple);
+}
+.trackIntro {
+  background: var(--light);
+  padding: clamp(18px, 4vw, 44px);
+  border-radius: 20px;
+  justify-content: space-between;
+  gap: 26px;
+  margin: 18px 0 24px;
+}
+.trackIntro small,
+.topicText > small {
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.trackIntro h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  margin-top: 10px;
+}
+.trackIntro p {
+  max-width: 56ch;
+  color: var(--text);
+}
+.trackStats {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 245px;
+}
+.trackStats strong {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+}
+.trackStats span,
+.trackNav,
+.topicNav span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.trackStats progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--purple);
+  margin: 9px 0;
+}
+.trackFilters {
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.trackFilters label {
+  padding: 0 13px;
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.trackFilters label,
+.trackFilters select,
+.sim select {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+}
+.trackFilters input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 12px 0;
+}
+.trackFilters select,
+.sim select {
+  padding: 10px;
+  color: var(--text);
+}
+.trackGrid,
+.topicLayout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.topicGroup {
+  padding: 20px 22px;
+}
+.topicGroup h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.topicRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  border-top: 1px solid var(--line);
+}
+.topicRow input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+.topicRow a {
+  padding: 13px 0;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.topicRow a span {
+  font: 13px var(--mono);
+}
+.topicRow a svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.topicRow div {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+.topicRow code {
+  font: 13px var(--mono);
+}
+.topicNav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.topicLayout {
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: 24px;
+}
+.topicText {
+  padding: clamp(18px, 2.5vw, 32px);
+  overflow-wrap: anywhere;
+}
+.topicText h1 {
+  font-size: clamp(28px, 3vw, 39px);
+  margin: 12px 0 18px;
+  letter-spacing: -0.04em;
+}
+.topicText h3,
+.labReview h3 {
+  margin-bottom: 12px;
+}
+.exampleLab {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  background: #191d2d;
+  border-radius: 16px;
+  color: #f0effe;
+  scrollbar-color: #68728d #202436;
+}
+.exampleLab .studio:not(.full) {
+  position: relative;
+  top: 0;
+  height: clamp(430px, calc(100dvh - 260px), 670px);
+  min-height: 0;
+  border-radius: 0;
+}
+.examples {
+  background: #25293c;
+  padding: 9px 12px;
+  border-bottom: 1px solid #41475f;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.examples button {
+  font-size: 14px;
+  color: #d8daf1;
+  padding: 8px 12px;
+}
+.examples button[aria-pressed='true'] {
+  background: #5841bd;
+  color: white;
+}
+.labFooter {
+  border-top: 1px solid #41475f;
+  padding: 15px 18px;
+  background: #202436;
+}
+.labFooter p,
+.labFooter small {
+  color: #c3cce4;
+  line-height: 1.5;
+  display: block;
+  margin: 8px 0 0;
+}
+.labFooter .expected {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.labFooter pre {
+  font: 14px var(--mono);
+  color: #8fe0c5;
+  margin: 0;
+  max-width: 100%;
+  overflow: auto;
+}
+.topicText pre,
+.labReview pre {
+  font: 13px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #1c2032;
+  color: #e4ebff;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 9px 0 16px;
+}
+.topicText .tip p {
+  margin-bottom: 0;
+}
+.topicText .choice,
+.lesson .choice {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.quizFeedback,
+.worked,
+.sim {
+  padding: 15px 17px;
+  background: var(--light);
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.quizFeedback p,
+.worked p {
+  margin: 8px 0;
+}
+.compare table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.compare :is(td, th) {
+  padding: 10px 7px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.compare th {
+  background: var(--light);
+}
+.sim h3 {
+  margin: 0 0 14px;
+}
+.sim label {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.sim output {
+  display: block;
+  font: 600 14px var(--mono);
+  color: var(--purple);
+  margin: 10px 0;
+}
+.sim pre span[aria-current] {
+  background: #4d4083;
+  color: white;
+}
+.stepActions {
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.topicText figure {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  gap: 10px;
+}
+.topicText figcaption {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.process {
+  text-align: center;
+}
+.process div,
+.memory code,
+.shapes span {
+  display: block;
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--light);
+  font-weight: 650;
+}
+.process span {
+  display: block;
+  color: var(--purple);
+}
+.branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(146px, 100%), 1fr));
+}
+.branches figcaption {
+  grid-column: 1/-1;
+}
+.memory > div {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr auto 1.5fr;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.shapes {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.shapes span {
+  display: inline-block;
+  margin: 3px 3px 0 0;
+  font: 14px var(--mono);
+}
+.shapes .marked {
+  background: #6140c4;
+  color: white;
+}
+@media (max-width: 900px) {
+  .topicLayout,
+  .trackGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exampleLab {
+    position: static;
+    max-height: none;
+  }
+  .exampleLab .studio:not(.full) {
+    height: 560px;
+  }
+  .trackIntro {
+    display: block;
+  }
+  .trackStats {
+    min-width: 0;
+    margin-top: 18px;
+  }
+  .trackFilters label {
+    flex-basis: 100%;
+  }
+  .topicText {
+    padding: 20px;
+  }
+  .trackLink {
+    padding: 14px;
+    gap: 7px;
+  }
+  .trackLink small {
+    font-size: 12px;
+  }
+  .topicNav {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .topicGroup {
+    padding: 16px;
+  }
+  .trackIntro .primary {
+    white-space: normal;
+  }
+  .examples button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .lesson .exampleLab {
+    width: 100%;
+  }
+  .lesson .exampleLab .studio:not(.full) {
+    height: 550px;
+  }
+}
+
+.jumpLab {
+  display: none;
+}
+.constructorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--purple);
+  margin: 14px 0;
+}
+@media (max-width: 900px) {
+  .jumpLab {
+    display: inline-flex;
+    color: var(--purple);
+    background: var(--light);
+  }
+  #examples {
+    scroll-margin-top: 75px;
+  }
+}
+@media (max-width: 420px) {
+  .topicNav > span {
+    display: none;
+  }
+  .shapes > div {
+    flex: 1 1 auto;
+  }
+}
+.forkDiagram {
+  text-align: center;
+}
+.forkDiagram > div:first-child,
+.forkChildren span {
+  padding: 10px;
+  background: var(--light);
+  border-radius: 8px;
+  font-weight: 650;
+}
+.forkChildren {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.forkChildren span {
+  position: relative;
+  margin-top: 20px;
+  flex: 1;
+  font-size: 13px;
+}
+.forkChildren span::before {
+  position: absolute;
+  content: '';
+  height: 20px;
+  bottom: 100%;
+  left: 50%;
+  border-left: 2px solid var(--purple);
+}

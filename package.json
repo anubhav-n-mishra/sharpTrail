@@ -6,7 +6,7 @@
   "funding":["https://github.com/sponsors/anubhav-n-mishra","https://buymeacoffee.com/anubhav_mishra"],
   "scripts":{
     "dev":"node tools/build.mjs --dev","build":"node tools/build.mjs","preview":"vite preview",
-    "compiler":"node tools/compiler.mjs","test":"npm run build && node tools/verify.mjs && node tools/labs.mjs"
+    "compiler":"node tools/compiler.mjs","test":"npm run build && node tools/verify.mjs && node tools/teaching.mjs && node tools/labs.mjs"
   },
   "dependencies":{
     "react":"19.3.1","react-dom":"19.3.1","lucide-react":"1.91.0","fflate":"0.8.4",
