@@ -9,6 +9,7 @@ import {searchKeymap} from '@codemirror/search'
 import {autocompletion,completionKeymap,closeBrackets,closeBracketsKeymap} from '@codemirror/autocomplete'
 import {Play,Square,RotateCcw,Copy,Download,FilePlus2,Trash2,Maximize,Minimize,FolderOpen,Hammer,CheckCheck,FileCode2,ChevronRight,PenLine} from 'lucide-react'
 import {useApp,exportProject} from './state'
+import {SolutionPlayground} from './SolutionPlayground'
 import {createEngine} from './engine'
 import {FindPanel,SymbolPanel} from './Navigation'
 const styles=HighlightStyle.define([
@@ -63,12 +64,17 @@ function Code({source,change,active,run,complete,editor,states,inspect,hover}){
  return <div ref={ref} className="source"/>
 }
 const messages={CS1002:'Look for a missing semicolon at the end of this statement.',CS0103:'Check capitalization, spelling and whether the variable is in scope.',CS0029:'The value and its destination have different types. Check for a missing conversion.',CS1513:'A block needs its closing brace.',CS8602:'This expression could be null. Check the value before accessing a member.',CS5001:'Add top-level statements in Program.cs or define a static Main method.'}
-export default function Studio({workspace,start,input='',challenge,readme}){
+export default function Workspace(props){
+ return props.workspace==='sandbox'?<SolutionPlayground Editor={Studio} {...props}/>:<Studio {...props}/>
+}
+
+function Studio({workspace,start,input='',challenge,readme,imported,updateImported,exportImported}){
  const {s,act,notify}=useApp()
  const initial=useMemo(()=>({files:{'Program.cs':start},input}),[start,input])
- const data=s.work[workspace]??initial
+ const data=imported??s.work[workspace]??initial
+ const firstFile=Object.keys(imported?.files??initial.files).find(name=>name==='Program.cs')??Object.keys(imported?.files??initial.files)[0]
  const {files}=data
- const [active,select]=useState('Program.cs'),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
+ const [active,select]=useState(firstFile),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
  const editor=useRef(),engine=useMemo(()=>createEngine(),[]),running=useRef(false)
  const newFileDialog=useRef(),fileNameInput=useRef(),fileNameId=useId()
  const [fileName,setFileName]=useState('Helper.cs'),[fileNameError,setFileNameError]=useState('')
@@ -85,7 +91,7 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  },[target])
  useLayoutEffect(()=>{inspectionId.current++;report(null)},[files])
  useEffect(()=>{const esc=e=>{if(e.key==='Escape'&&!newFileDialog.current?.open)expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
- function patch(p){act(old=>({work:{...old.work,[workspace]:{...(old.work[workspace]??data),...p}}}))}
+ function patch(p){if(imported)return updateImported(p);act(old=>({work:{...old.work,[workspace]:{...(old.work[workspace]??data),...p}}}))}
  const names=Object.keys(files)
  function openNewFile(){
    newFileDialog.current.showModal()
@@ -110,12 +116,14 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  let next={...files}
  if(op==='delete'){
  if(!confirm('Delete '+active+'?'))return
- delete next[active];select('Program.cs')
+ delete next[active];select(firstFile)
  }else{
- let name=prompt('Rename file',active)?.trim()
- if(!name||name===active)return
+ const slash=active.lastIndexOf('/')+1
+ let name=prompt('Rename file',active.slice(slash))?.trim()
+ if(!name||name===active.slice(slash))return
  if(!name.endsWith('.cs'))name+='.cs'
- if(!/^[a-zA-Z_]\w*\.cs$/.test(name)||names.some(f=>f.toLowerCase()===name.toLowerCase()))return notify('Use a unique C# file name such as Book.cs.')
+ if(!/^[a-zA-Z_]\w*\.cs$/.test(name)||names.some(f=>f.toLowerCase()===(active.slice(0,slash)+name).toLowerCase()))return notify('Use a unique C# file name such as Book.cs.')
+ name=active.slice(0,slash)+name
  next[name]=next[active]
  states.current.delete(name)
  states.current.set(name,editor.current.state)
@@ -126,6 +134,7 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  }
  function replace(text){const ed=editor.current;ed.dispatch({changes:{from:0,to:ed.state.doc.length,insert:text}})}
  async function run(mode='run'){
+ if(imported?.restriction)return notify(imported.restriction)
  if(running.current)return
  inspectionId.current++
  running.current=true;setBusy(true);show('Output');setResult(null)
@@ -152,7 +161,7 @@ export default function Studio({workspace,start,input='',challenge,readme}){
    move({line,column,length})
  }
  function jumpDiagnostic(d){
- const match=d.match(/^(\w+\.cs)\((\d+),(\d+)\)/)
+ const match=d.match(/^(.+\.cs)\((\d+),(\d+)\)/i)
  if(match)jump({file:match[1],line:+match[2],column:+match[3]})
  }
  function find(){
@@ -209,8 +218,8 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  <div className="editBar">
  <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button><span className="grow">SharpTrail <ChevronRight/> C# 14</span>
  <button title="Copy code" onClick={async()=>{try{await navigator.clipboard.writeText(files[active]);notify('Copied')}catch{notify('Clipboard unavailable')}}}><Copy/></button>
- <button title="Reset current file" onClick={()=>{if(confirm('Reset this file? Undo with Ctrl+Z.'))replace(active==='Program.cs'?start:'')}}><RotateCcw/></button>
- <button title="Export .NET project" onClick={()=>exportProject(files,readme)}><Download/></button>
+ {!imported&&<button title="Reset current file" onClick={()=>{if(confirm('Reset this file? Undo with Ctrl+Z.'))replace(active==='Program.cs'?start:'')}}><RotateCcw/></button>}
+ <button title="Export .NET project" onClick={()=>exportImported?exportImported():exportProject(files,readme)}><Download/></button>
  <button title={full?'Exit full screen':'Full screen'} onClick={()=>expand(!full)}>{full?<Minimize/>:<Maximize/>}</button>
  </div>
  <div className="workspace">
@@ -218,14 +227,14 @@ export default function Studio({workspace,start,input='',challenge,readme}){
  <button onClick={openNewFile}><FilePlus2/>New file</button></aside>}
  <div className="files"><div className="fileTabs">{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><span>C#</span>{n}</button>)}
  <button title="Add file" onClick={openNewFile}><FilePlus2/></button>
- {active!=='Program.cs'&&<><button title="Rename file" onClick={()=>fileOp('rename')}><PenLine/></button><button title="Delete file" onClick={()=>fileOp('delete')}><Trash2/></button></>}</div>
+ {active!==firstFile&&<><button title="Rename file" onClick={()=>fileOp('rename')}><PenLine/></button><button title="Delete file" onClick={()=>fileOp('delete')}><Trash2/></button></>}</div>
  <Code active={active} source={files[active]} editor={editor} states={states} inspect={inspect}
    hover={pos=>!busy&&engine.ready?engine.send({mode:'hover',pos,files,file:active}):null}
    change={text=>patch({files:{...files,[active]:text}})} run={()=>run()} complete={pos=>busy?null:engine.send({mode:'members',pos,files,file:active})}/>
  </div></div>
- <div className="runBar"><span className="grow">.NET 10 · Browser</span><button disabled={busy} onClick={()=>run('build')}><Hammer/>Build</button>
+ <div className="runBar"><span className="grow">.NET 10 · Browser</span><button disabled={busy||!!imported?.restriction} onClick={()=>run('build')}><Hammer/>Build</button>
  {challenge&&<button disabled={busy} onClick={()=>run('test')}><CheckCheck/>Check</button>}
- {busy?<button className="run" onClick={()=>engine.stop()}><Square/>Stop</button>:<button className="run" title="Run (Ctrl+Enter)" onClick={()=>run()}><Play fill="currentColor"/>Run</button>}</div>
+ {busy?<button className="run" onClick={()=>engine.stop()}><Square/>Stop</button>:<button className="run" disabled={!!imported?.restriction} title="Run (Ctrl+Enter)" onClick={()=>run()}><Play fill="currentColor"/>Run</button>}</div>
  <div className="consoleTabs">{['Output','Input','Problems','Find','Symbol'].map(t=><button key={t} className={panel===t?'chosen':''} aria-pressed={panel===t}
    title={t==='Find'?'Find in files (Ctrl+Shift+F)':t==='Symbol'?'Inspect symbol (Shift+F12) · Go to definition (F12)':undefined}
    disabled={busy&&t==='Symbol'} onClick={()=>switchPanel(t)}>{t}{t==='Problems'&&errors.length>0?' ('+errors.length+')':''}</button>)}</div>

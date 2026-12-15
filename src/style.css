@@ -237,3 +237,16 @@ header :is(button,a):focus-visible,.tabs button:focus-visible{
 .newFileDialog .fileNameError{margin-top:8px;color:#ffb4bf}
 .newFileActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .newFileActions button{padding:8px 12px}
+
+.solutionBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.solutionBar select{max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.solutionBar .btn{padding:7px 10px;border:1px solid var(--line);border-radius:8px}
+.solutionBar label:focus-within{outline:2px solid var(--purple)}
+.solutionBar input{position:absolute;width:1px;height:1px;opacity:0}
+.solutionHint{font-size:14px;margin:6px 0 12px}
+
+.solutionWorkspace{display:flex;flex-direction:column;height:calc(100dvh - 140px);min-height:460px}
+.playground .solutionWorkspace .studio:not(.full){flex:1;min-height:0;height:auto}
+@media(max-width:900px){
+ .solutionWorkspace{height:calc(100dvh - var(--topbar) - var(--dock) - 25px);min-height:410px}
+}

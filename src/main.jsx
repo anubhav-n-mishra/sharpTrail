@@ -4,7 +4,7 @@ import {BookOpen,SquareTerminal,Target,FolderCode,ChartNoAxesColumn,Search,Moon,
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import {stages,groups,lessons,projects,challenges,pad,rubric} from './course'
-import {Store,useApp,toggle,initial,key,date,load,saveFile,projectStarter,exportProject} from './state'
+import {Store,useApp,toggle,initial,key,date,load,saveFile,projectStarter,exportProject,validSolution} from './state'
 import Alpine from './Alpine'
 import {Heart} from 'lucide-react'
 import './style.css'
@@ -176,6 +176,7 @@ function Progress(){
  for(const [k,v] of Object.entries(initial)){
  if(typeof data[k]!==typeof v||data[k]===null||Array.isArray(data[k])!==Array.isArray(v))throw Error()
  }
+ if(data.solution!==undefined&&!validSolution(data.solution))throw Error()
  if(!lessons[data.last]||!Number.isInteger(data.last)||[...data.done,...data.saved].some(x=>!Number.isInteger(x)||!lessons[x])||data.solved.some(x=>!Number.isInteger(x)||!challenges[x]))throw Error()
  for(const field of ['days','steps','notes','answers'])if(Object.values(data[field]).some(x=>typeof x!=='string'))throw Error()
  for(const w of Object.values(data.work)){

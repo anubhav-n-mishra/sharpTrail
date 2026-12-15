@@ -9,6 +9,17 @@ export const toggle=(list,id)=>list.includes(id)?list.filter(x=>x!==id):[...list
 export function load(){
  try{return {...initial,...JSON.parse(localStorage.getItem(key))}}catch{return initial}
 }
+export const safeProjectPath=path=>typeof path==='string'&&path.split('/').every(part=>
+ part&&!['.','..','__proto__','constructor','prototype'].includes(part)&&!/[\\:\x00-\x1f]/.test(part))
+export function validSolution(solution){
+ if(!solution||!safeProjectPath(solution.name)||!solution.name.toLowerCase().endsWith('.slnx'))return false
+ const validEntries=(entries,check)=>entries&&typeof entries==='object'&&!Array.isArray(entries)&&
+   Object.entries(entries).every(([name,value])=>safeProjectPath(name)&&typeof value==='string'&&check(name,value))
+ return validEntries(solution.assets,(_name,value)=>/^[\w+/]*={0,2}$/.test(value)&&value.length%4===0)&&
+   Array.isArray(solution.projects)&&solution.projects.length>0&&solution.projects.every(project=>
+     project&&safeProjectPath(project.path)&&typeof project.input==='string'&&typeof project.restriction==='string'&&
+     validEntries(project.files,name=>name.toLowerCase().endsWith('.cs'))&&Object.keys(project.files).length>0)
+}
 export const saveFile=(name,data)=>{
  const link=document.createElement('a')
  link.download=name;link.href=URL.createObjectURL(new Blob([data]));link.click()
