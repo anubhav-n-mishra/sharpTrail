@@ -3,6 +3,10 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {mkdirSync,readFileSync} from 'node:fs'
 import {unzipSync} from 'fflate'
+// Managed browsers can reject DLL downloads before the compiler starts.
+const boot=readFileSync('dist/runtime/dotnet.js','utf8')
+assert.match(boot,/"System\.Private\.CoreLib(?:\.[\w-]+)?\.wasm"/)
+assert.doesNotMatch(boot,/"[^"\s]+\.dll"\s*:\s*"sha256-/i)
 mkdirSync('tmp',{recursive:true})
 const server=await preview({preview:{port:4321,host:'localhost'}})
 const browser=await chromium.launch({channel:process.env.TRAIL_BROWSER||'chrome'})
