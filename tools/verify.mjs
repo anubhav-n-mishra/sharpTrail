@@ -1,7 +1,7 @@
 import {preview} from 'vite'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync,readFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {unzipSync} from 'fflate'
 // Managed browsers can reject DLL downloads before the compiler starts.
 const boot=readFileSync('dist/runtime/dotnet.js','utf8')
@@ -174,6 +174,36 @@ try{
  assert(await page.locator('.consoleTabs').evaluate(el=>el.scrollWidth<=el.clientWidth))
  console.log('Practice and offline compiler passed')
  await page.context().setOffline(false)
+ await go('playground')
+ mkdirSync('tmp/solution-test/App/Models',{recursive:true})
+ mkdirSync('tmp/solution-test/Library',{recursive:true})
+ writeFileSync('tmp/solution-test/Learn.slnx','<Solution><Folder Name="/Examples/"><Project Path="App/App.csproj" /></Folder><Project Path="Library/Library.csproj" /></Solution>')
+ writeFileSync('tmp/solution-test/App/App.csproj','<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>')
+ writeFileSync('tmp/solution-test/Library/Library.csproj','<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Example" Version="1.0.0" /></ItemGroup></Project>')
+ writeFileSync('tmp/solution-test/App/Start.cs','class Start { static void Main() => Console.WriteLine(Answer.Value); }')
+ writeFileSync('tmp/solution-test/App/Models/Answer.cs','class Answer { public const int Value = 42; }')
+ writeFileSync('tmp/solution-test/Library/Book.cs','public class Book {}')
+ await page.getByLabel('Open solution folder').setInputFiles('tmp/solution-test')
+ const projectPicker=page.getByLabel('C# project',{exact:true})
+ await projectPicker.waitFor()
+ await press('Run')
+ await output('42')
+ await projectPicker.selectOption('1')
+ await page.getByText('Browser Run requires an SDK-style console project.').waitFor()
+ assert.equal(await page.getByRole('button',{name:'Run',exact:true}).isDisabled(),true)
+ await projectPicker.selectOption('0')
+ await page.locator('.fileTabs').getByRole('button',{name:/Models\/Answer.cs/}).click()
+ await replace('class Answer { public const int Value = 43; }')
+ await page.reload()
+ await press('Run')
+ await output('43')
+ const solutionDownload=page.waitForEvent('download')
+ await press('Export solution ZIP')
+ const archive=unzipSync(readFileSync(await (await solutionDownload).path()))
+ assert.ok(archive['Learn.slnx']&&archive['App/App.csproj']&&archive['Library/Book.cs'])
+ assert.match(Buffer.from(archive['App/Models/Answer.cs']).toString(),/43/)
+ await press('Playground')
+ console.log('Solution import, cross-file execution, editing, reload and ZIP export passed')
  await go('learn')
  for(const width of [320,360,390,650,768,900,901,990,991,1081,1121,1191,1280,1300]){
   await page.setViewportSize({width,height:844})
