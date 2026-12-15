@@ -7,8 +7,8 @@ import {csharp} from '@codemirror/legacy-modes/mode/clike'
 import {history,historyKeymap,defaultKeymap,indentWithTab} from '@codemirror/commands'
 import {searchKeymap} from '@codemirror/search'
 import {autocompletion,completionKeymap,closeBrackets,closeBracketsKeymap} from '@codemirror/autocomplete'
-import {Play,Square,RotateCcw,Copy,Download,FilePlus2,Trash2,Maximize,Minimize,FolderOpen,Hammer,CheckCheck,FileCode2,ChevronRight,PenLine} from 'lucide-react'
-import {useApp,exportProject} from './state'
+import {Play,Square,RotateCcw,Copy,Download,FilePlus2,Trash2,Maximize,Minimize,FolderOpen,Hammer,CheckCheck,FileCode2,ChevronRight,PenLine,Folder,FolderPlus} from 'lucide-react'
+import {useApp,exportProject,safeProjectPath} from './state'
 import {SolutionPlayground} from './SolutionPlayground'
 import {createEngine} from './engine'
 import {FindPanel,SymbolPanel} from './Navigation'
@@ -64,11 +64,31 @@ function Code({source,change,active,run,complete,editor,states,inspect,hover}){
  return <div ref={ref} className="source"/>
 }
 const messages={CS1002:'Look for a missing semicolon at the end of this statement.',CS0103:'Check capitalization, spelling and whether the variable is in scope.',CS0029:'The value and its destination have different types. Check for a missing conversion.',CS1513:'A block needs its closing brace.',CS8602:'This expression could be null. Check the value before accessing a member.',CS5001:'Add top-level statements in Program.cs or define a static Main method.'}
+
+const parentFolder=path=>path.slice(0,Math.max(0,path.lastIndexOf('/')))
+const baseName=path=>path.split('/').at(-1)
+const identifier=/^[_\p{L}][_\p{L}\p{N}\p{M}]*$/u
+const keywords=new Set('abstract as base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while'.split(' '))
+const escapeIdentifier=name=>keywords.has(name)?'@'+name:name
+const validNamespace=name=>!name||name.split('.').every(part=>identifier.test(part.replace(/^@/,'')))
+const escapeNamespace=name=>name.split('.').map(escapeIdentifier).join('.')
+
+function FolderContents({folder,folders,files,active,select}){
+ return <>
+   {folders.filter(path=>parentFolder(path)===folder).map(path=><details key={path} open>
+     <summary><Folder/>{baseName(path)}</summary>
+     <div className="folderContents"><FolderContents folder={path} folders={folders} files={files} active={active} select={select}/></div>
+   </details>)}
+   {files.filter(path=>parentFolder(path)===folder).map(path=><button key={path} title={path}
+     className={active===path?'chosen':''} onClick={()=>select(path)}><FileCode2/>{baseName(path)}</button>)}
+ </>
+}
+
 export default function Workspace(props){
  return props.workspace==='sandbox'?<SolutionPlayground Editor={Studio} {...props}/>:<Studio {...props}/>
 }
 
-function Studio({workspace,start,input='',challenge,readme,imported,updateImported,exportImported}){
+function Studio({workspace,start,input='',challenge,readme,imported,updateImported,exportImported,openSolution,projectPicker,solutionStatus}){
  const {s,act,notify}=useApp()
  const initial=useMemo(()=>({files:{'Program.cs':start},input}),[start,input])
  const data=imported??s.work[workspace]??initial
@@ -77,7 +97,8 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
  const [active,select]=useState(firstFile),[busy,setBusy]=useState(false),[panel,show]=useState('Output'),[result,setResult]=useState(null),[full,expand]=useState(false),[tree,toggle]=useState(()=>workspace==='sandbox'&&matchMedia('(min-width: 701px)').matches)
  const editor=useRef(),engine=useMemo(()=>createEngine(),[]),running=useRef(false)
  const newFileDialog=useRef(),fileNameInput=useRef(),fileNameId=useId()
- const [fileName,setFileName]=useState('Helper.cs'),[fileNameError,setFileNameError]=useState('')
+ const [fileName,setFileName]=useState(''),[fileNameError,setFileNameError]=useState('')
+ const [entryType,setEntryType]=useState('file'),[location,setLocation]=useState(''),[namespace,setNamespace]=useState('')
  const states=useRef(new Map()),inspectionId=useRef(0)
  const [target,move]=useState(null),[inspection,report]=useState(null)
  const [search,updateSearch]=useState({query:'',matchCase:false,request:0})
@@ -93,23 +114,53 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
  useEffect(()=>{const esc=e=>{if(e.key==='Escape'&&!newFileDialog.current?.open)expand(false)};window.addEventListener('keydown',esc);return()=>{engine.stop();window.removeEventListener('keydown',esc)}},[])
  function patch(p){if(imported)return updateImported(p);act(old=>({work:{...old.work,[workspace]:{...(old.work[workspace]??data),...p}}}))}
  const names=Object.keys(files)
- function openNewFile(){
+ const folderSet=new Set(data.folders??[])
+ for(const path of [...names,...folderSet]){
+   for(let folder=parentFolder(path);folder;folder=parentFolder(folder))folderSet.add(folder)
+ }
+ const folders=[...folderSet].sort()
+ function suggestedNamespace(folder){
+   return [imported?.rootNamespace,...folder.split('/').filter(part=>identifier.test(part))]
+     .filter(Boolean).join('.')
+ }
+ function openEntry(type){
+   const folder=parentFolder(active)
+   setLocation(folder)
+   setNamespace(suggestedNamespace(folder))
+   setEntryType(type)
+   setFileName(type==='file'?'Helper.cs':'')
+   setFileNameError('')
    newFileDialog.current.showModal()
    fileNameInput.current.focus()
-   fileNameInput.current.select()
+   requestAnimationFrame(()=>{if(newFileDialog.current?.open)fileNameInput.current?.select()})
  }
- function createFile(e){
+ function createEntry(e){
    e.preventDefault()
    const entered=fileName.trim()
-   const name=entered.endsWith('.cs')?entered:entered+'.cs'
-   if(!/^[a-zA-Z_]\w*\.cs$/.test(name)||names.some(file=>file.toLowerCase()===name.toLowerCase())){
-     setFileNameError('Enter a unique C# file name such as Book.cs.')
+   const isFolder=entryType==='folder'
+   const stem=isFolder?entered:entered.replace(/\.cs$/i,'')
+   const name=isFolder?stem:stem+'.cs'
+   const path=location?location+'/'+name:name
+   const ns=namespace.trim()
+   const exists=[...names,...folders].some(existing=>existing.toLowerCase()===path.toLowerCase())
+   if(!identifier.test(stem)||!safeProjectPath(path)||exists||(isFolder&&/^(bin|obj)$/i.test(stem))){
+     setFileNameError(isFolder?'Enter a unique folder name such as Models.':'Enter a unique C# file name such as Book.cs.')
      fileNameInput.current.focus()
      return
    }
-   states.current.delete(name)
-   patch({files:{...files,[name]:'public class '+name.slice(0,-3)+'\n{\n}\n'}})
-   select(name)
+   if(!isFolder&&!validNamespace(ns)){
+     setFileNameError('Enter a namespace such as Models.Inventory, or leave it blank.')
+     return
+   }
+   if(isFolder){
+     patch({folders:[...(data.folders??[]),path]})
+     toggle(true)
+   }else{
+     const declaration=ns?'namespace '+escapeNamespace(ns)+';\n\n':''
+     states.current.delete(path)
+     patch({files:{...files,[path]:declaration+'public class '+escapeIdentifier(stem)+'\n{\n}\n'}})
+     select(path)
+   }
    newFileDialog.current.close()
  }
  function fileOp(op){
@@ -200,33 +251,42 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
      find()
    }
  }}>
- <dialog ref={newFileDialog} className="newFileDialog" aria-label="New C# file"
-   onClose={()=>{setFileName('Helper.cs');setFileNameError('')}}>
-   <form onSubmit={createFile}>
-     <h3>New C# file</h3>
-     <label htmlFor={fileNameId}>File name</label>
+ <dialog ref={newFileDialog} className="newFileDialog" aria-label={entryType==='folder'?'New folder':'New C# file'}>
+   <form onSubmit={createEntry}>
+     <h3>{entryType==='folder'?'New folder':'New C# file'}</h3>
+     <label htmlFor={fileNameId}>{entryType==='folder'?'Folder name':'File name'}</label>
      <input ref={fileNameInput} id={fileNameId} value={fileName}
        aria-invalid={!!fileNameError} aria-describedby={fileNameError?fileNameId+'-error':undefined}
        onChange={e=>{setFileName(e.target.value);setFileNameError('')}}/>
+     <label>Location
+       <select value={location} onChange={e=>{setLocation(e.target.value);setNamespace(suggestedNamespace(e.target.value));setFileNameError('')}}>
+         <option value="">Project root</option>
+         {folders.map(folder=><option key={folder} value={folder}>{folder}</option>)}
+       </select>
+     </label>
+     {entryType==='file'&&<label>Namespace (optional)<input value={namespace}
+       onChange={e=>{setNamespace(e.target.value);setFileNameError('')}}/></label>}
      {fileNameError&&<div className="fileNameError" id={fileNameId+'-error'} role="alert">{fileNameError}</div>}
      <div className="newFileActions">
        <button type="button" onClick={()=>newFileDialog.current.close()}>Cancel</button>
-       <button type="submit" className="run">Create file</button>
+       <button type="submit" className="run">{entryType==='folder'?'Create folder':'Create file'}</button>
      </div>
    </form>
  </dialog>
  <div className="editBar">
- <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button><span className="grow">SharpTrail <ChevronRight/> C# 14</span>
+ <button title="Solution Explorer" aria-expanded={tree} onClick={()=>toggle(!tree)}><FolderOpen/></button>{openSolution}<span className="grow studioTitle">{projectPicker||<>SharpTrail <ChevronRight/> C# 14</>}</span>
  <button title="Copy code" onClick={async()=>{try{await navigator.clipboard.writeText(files[active]);notify('Copied')}catch{notify('Clipboard unavailable')}}}><Copy/></button>
  {!imported&&<button title="Reset current file" onClick={()=>{if(confirm('Reset this file? Undo with Ctrl+Z.'))replace(active==='Program.cs'?start:'')}}><RotateCcw/></button>}
- <button title="Export .NET project" onClick={()=>exportImported?exportImported():exportProject(files,readme)}><Download/></button>
+ <button title={imported?'Export solution ZIP':'Export .NET project'} onClick={()=>exportImported?exportImported():exportProject(files,readme,false,data.folders)}><Download/></button>
  <button title={full?'Exit full screen':'Full screen'} onClick={()=>expand(!full)}>{full?<Minimize/>:<Maximize/>}</button>
  </div>
  <div className="workspace">
- {tree&&<aside><small>EXPLORER</small><b><ChevronRight/>SharpTrail</b>{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><FileCode2/>{n}</button>)}
- <button onClick={openNewFile}><FilePlus2/>New file</button></aside>}
+ {tree&&<aside><small>EXPLORER</small><b><ChevronRight/>{imported?baseName(imported.path).replace(/\.csproj$/i,''):'SharpTrail'}</b>
+ <FolderContents folder="" folders={folders} files={names} active={active} select={select}/>
+ <button onClick={()=>openEntry('file')}><FilePlus2/>New file</button>
+ <button onClick={()=>openEntry('folder')}><FolderPlus/>New folder</button></aside>}
  <div className="files"><div className="fileTabs">{names.map(n=><button key={n} className={active===n?'chosen':''} onClick={()=>select(n)}><span>C#</span>{n}</button>)}
- <button title="Add file" onClick={openNewFile}><FilePlus2/></button>
+ <button title="Add file" onClick={()=>openEntry('file')}><FilePlus2/></button>
  {active!==firstFile&&<><button title="Rename file" onClick={()=>fileOp('rename')}><PenLine/></button><button title="Delete file" onClick={()=>fileOp('delete')}><Trash2/></button></>}</div>
  <Code active={active} source={files[active]} editor={editor} states={states} inspect={inspect}
    hover={pos=>!busy&&engine.ready?engine.send({mode:'hover',pos,files,file:active}):null}
@@ -243,6 +303,6 @@ function Studio({workspace,start,input='',challenge,readme,imported,updateImport
  panel==='Symbol'?<SymbolPanel files={files} inspection={inspection} jump={jump} inspect={inspect} busy={busy}/>:
  panel==='Input'?<textarea aria-label="Standard input" placeholder="One input per line, then press Run" value={data.input} onChange={e=>patch({input:e.target.value})}/>:
  panel==='Problems'?errors.length?errors.map((d,i)=><button key={i} onClick={()=>jumpDiagnostic(d)}>{d} {messages[d.match(/CS\d+/)?.[0]]}</button>):'No diagnostics.':
- busy?'Compiling… The first run loads .NET in your browser.':!result?'Press Run or Ctrl + Enter to execute your code.':<><pre>{result.output}{result.stderr}</pre><span className={result.ok?'ok':'bad'}>{result.error||(!result.ok?'Check failed':result.mode==='build'?'Build succeeded':result.mode==='test'?'All tests passed':'Process exited with code 0')}</span></>}</div>
+ solutionStatus||imported?.restriction|| (busy?'Compiling… The first run loads .NET in your browser.':!result?'Press Run or Ctrl + Enter to execute your code.':<><pre>{result.output}{result.stderr}</pre><span className={result.ok?'ok':'bad'}>{result.error||(!result.ok?'Check failed':result.mode==='build'?'Build succeeded':result.mode==='test'?'All tests passed':'Process exited with code 0')}</span></>)}</div>
  </section>
 }
