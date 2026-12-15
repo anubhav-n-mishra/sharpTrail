@@ -75,13 +75,14 @@ const escapeNamespace=name=>name.split('.').map(escapeIdentifier).join('.')
 
 function FolderContents({folder,folders,files,active,select,requestDelete}){
  return <>
-   {folders.filter(path=>parentFolder(path)===folder).map(path=><details key={path} open>
-     <summary><Folder/><span title={path}>{baseName(path)}</span>
-       <button type="button" className="deleteFolder" title={'Delete folder '+path} aria-label={'Delete folder '+path}
-         onClick={e=>{e.preventDefault();requestDelete(path)}}><Trash2/></button>
-     </summary>
-     <div className="folderContents"><FolderContents folder={path} folders={folders} files={files} active={active} select={select} requestDelete={requestDelete}/></div>
-   </details>)}
+   {folders.filter(path=>parentFolder(path)===folder).map(path=><div key={path} className="explorerFolder">
+     <details open>
+       <summary title={path}><Folder/><span>{baseName(path)}</span></summary>
+       <div className="folderContents"><FolderContents folder={path} folders={folders} files={files} active={active} select={select} requestDelete={requestDelete}/></div>
+     </details>
+     <button type="button" className="deleteFolder" title={'Delete folder '+path} aria-label={'Delete folder '+path}
+       onClick={()=>requestDelete(path)}><Trash2/></button>
+   </div>)}
    {files.filter(path=>parentFolder(path)===folder).map(path=><button key={path} title={path}
      className={active===path?'chosen':''} onClick={()=>select(path)}><FileCode2/>{baseName(path)}</button>)}
  </>
