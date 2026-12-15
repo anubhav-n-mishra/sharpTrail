@@ -8,6 +8,8 @@ import {Store,useApp,toggle,initial,key,date,load,saveFile,projectStarter,export
 import Alpine from './Alpine'
 import {Heart} from 'lucide-react'
 import './style.css'
+import {Topic,Roadmap,TrackLink,LabPrediction,LabReview,LabEditor} from './Teaching'
+import {teachingTopics} from './fundamentals'
 const Studio=lazy(()=>import('./Studio'))
 const nav=[['learn','Learn',BookOpen],['playground','Playground',SquareTerminal],['practice','Practice',Target],['projects','Projects',FolderCode],['progress','Progress',ChartNoAxesColumn]]
 const icons=[Compass,Braces,CodeXml,Boxes,Layers,Workflow,FileCode2,GitBranch,Terminal,Settings,Database,Database,Route,ShieldCheck,Cloud,Map,Cloud,Mountain]
@@ -37,7 +39,7 @@ function App(){
  const [s,set]=useState(load),[route,change]=useState(location.hash.slice(1)||'learn'),[modal,open]=useState(''),[toast,notify]=useState(''),[online,network]=useState(navigator.onLine)
  const act=(patch,study=false)=>set(old=>({...old,...(typeof patch==='function'?patch(old):patch),...(study?{days:[...new Set([...old.days,date()])]}:{})}))
  const current=!s.done.includes(s.last)?s.last:lessons.find(l=>!s.done.includes(l.id))?.id??89
- const [part,id]=route.split('/'),active=({lesson:'learn',challenge:'practice',project:'projects'})[part]||part
+ const [part,id]=route.split('/'),active=({fundamentals:'learn',lesson:'learn',challenge:'practice',project:'projects'})[part]||part
  useEffect(()=>{
    document.documentElement.dataset.theme=s.dark?'dark':'light'
    document.querySelector('meta[name="theme-color"]').content=s.dark?'#1a1c2a':'#ffffff'
@@ -54,6 +56,7 @@ function App(){
  return ()=>{for(const [k,f] of Object.entries(listeners))window.removeEventListener(k,f)}
  },[])
  useEffect(()=>{if(toast){let t=setTimeout(()=>notify(''),3500);return()=>clearTimeout(t)}},[toast])
+ const topic=teachingTopics.find(t=>t.id===id)
  const context={s,act,open,notify,current}
  return <Store.Provider value={context}>
  <header><div className="bar wrap">
@@ -65,7 +68,7 @@ function App(){
  <button title="Saved lessons" onClick={()=>open('Saved lessons')}><Bookmark/></button>
  <button title={s.dark?'Light mode':'Dark mode'} onClick={()=>act({dark:!s.dark})}>{s.dark?<Sun/>:<Moon/>}</button></div></div></header>
  <main key={route} className={'wrap '+part}>
- {part==='lesson'&&lessons[id]?<Lesson l={lessons[id]}/>:part==='playground'?<Editor workspace="sandbox" start={starter}/>:part==='challenge'&&challenges[id]?<Challenge task={challenges[id]}/>:part==='practice'?<Practice/>:part==='projects'?<Projects/>:part==='project'&&projects[id]?<Project i={+id}/>:part==='progress'?<Progress/>:<Home/>}
+ {part==='fundamentals'?(topic?<Topic topic={topic} Editor={Editor}/>:<Roadmap/>):part==='lesson'&&lessons[id]?<Lesson l={lessons[id]}/>:part==='playground'?<Editor workspace="sandbox" start={starter}/>:part==='challenge'&&challenges[id]?<Challenge task={challenges[id]}/>:part==='practice'?<Practice/>:part==='projects'?<Projects/>:part==='project'&&projects[id]?<Project i={+id}/>:part==='progress'?<Progress/>:<Home/>}
  </main>{modal&&<Dialog title={modal}/>}{toast&&<div role="status" className="toast">{toast}</div>}
  </Store.Provider>
 }
@@ -84,6 +87,7 @@ function Home(){
  <div className="meta"><span><Layers/>18 stages</span><i/><span><BookOpen/>90 lessons</span><i/><span><FolderCode/>7 projects</span></div>
  <a className="primary" href={done?'#practice':'#lesson/'+current}>{done?'Practice C#':s.days.length?'Continue learning':'Start learning'}<ArrowRight/></a>
  </div></section>
+ <TrackLink/>
  <div className="dashboard"><div className="path">
  <div className="between"><h2>Learning path</h2><div className="jump"><select aria-label="Jump to stage" value="" onChange={e=>{let v=+e.target.value;set(v);tab(Math.floor(v/3))}}><option value="" disabled>Jump to stage</option>{stages.map(m=><option key={m.idx} value={m.idx}>{pad(m.idx+1)} · {m.title}</option>)}</select><ChevronDown/></div></div>
  <div className="tabs" role="group" aria-label="Course section">{groups.map((g,i)=><button key={g} aria-pressed={group===i} className={group===i?'active':''} onClick={()=>{tab(i);set(i*3)}}>{g}</button>)}</div>
@@ -126,23 +130,23 @@ function Overview(){
 }
 function Lesson({l}){
  const {s,act}=useApp(),m=stages[l.idx],done=s.done.includes(l.id)
- const [guess,pick]=useState(s.answers[l.id])
+
  useEffect(()=>act({last:l.id},true),[])
- const options=l.id%3===1||l.id%7===0?[l.wrong,l.answer]:[l.answer,l.wrong]
+
  const next=l.id===89?'#progress':'#lesson/'+(l.id+1)
  return <>
  <div className="crumb"><a href="#learn"><ChevronLeft/>Learning path</a> / Stage {pad(l.idx+1)} / Lesson {l.id%5+1} of 5 <Save id={l.id}/></div>
  <div className="split">
  <article><h2>{l.title}</h2><p>{l.explain}</p>
  <h3>Predict the output</h3><p className="muted">What will the original example print?</p>
- {options.map(v=><button key={v} className={'choice '+(guess===v?(v===l.answer?'good':'wrong'):'')} onClick={()=>{pick(v);act({answers:{...s.answers,[l.id]:v}},true)}}>{v}{guess===v&&(v===l.answer?<Check/>:<X/>)}</button>)}
- {guess!==undefined&&<p className="feedback">{guess===l.answer?'Correct. Now change the example and run it again.':'Try again. Walk through each expression or run the original code.'}</p>}
+ <LabPrediction lesson={l}/>
  <div className="tip"><b>Try it yourself</b><p>{l.exercise}</p></div>
+ <LabReview lesson={l}/>
  <details><summary>Study checklist &amp; references</summary><p>{l.scope}</p>{m.refs.map(r=><a className="ref" key={r.url} href={r.url} target="_blank" rel="noreferrer">{r.label}<ArrowUpRight/></a>)}</details>
  <details><summary>My notes</summary><textarea aria-label="My notes" value={s.notes[l.id]||''} onChange={e=>act({notes:{...s.notes,[l.id]:e.target.value}})}/></details>
  {l.id%5===4&&<div className="tip"><b>Stage check</b><p>{m.check}</p>{projects.map((p,i)=>p.stage===m.idx+1&&<a key={i} className="ref" href={'#project/'+i}>{p.title}<ArrowRight/></a>)}</div>}
  <div className="between actions">{l.id>0&&<a className="btn" title="Previous lesson" href={'#lesson/'+(l.id-1)}><ChevronLeft/></a>}<button className="primary" onClick={()=>{if(!done)act({done:[...s.done,l.id]},true);location.hash=next}}>{done?'Next':l.id===89?'Finish course':'Complete & continue'}<ArrowRight/></button></div>
- </article><Editor workspace={'lesson'+l.id} start={l.code} input={l.input}/></div></>
+ </article><LabEditor lesson={l} Editor={Editor}/></div></>
 }
 function Practice(){
  const {s}=useApp(),[filter,set]=useState('All')
@@ -176,6 +180,11 @@ function Progress(){
  for(const [k,v] of Object.entries(initial)){
  if(typeof data[k]!==typeof v||data[k]===null||Array.isArray(data[k])!==Array.isArray(v))throw Error()
  }
+ if(data.fundamentals){
+   const {done=[],answers={}}=data.fundamentals
+   if(!Array.isArray(done)||done.some(id=>!teachingTopics.some(t=>t.id===id))||
+      new Set(done).size!==done.length||!answers||typeof answers!=='object'||Object.values(answers).some(a=>typeof a!=='string'))throw Error()
+ }
  if(data.solution!==undefined&&!validSolution(data.solution))throw Error()
  if(!lessons[data.last]||!Number.isInteger(data.last)||[...data.done,...data.saved].some(x=>!Number.isInteger(x)||!lessons[x])||data.solved.some(x=>!Number.isInteger(x)||!challenges[x]))throw Error()
  for(const field of ['days','steps','notes','answers'])if(Object.values(data[field]).some(x=>typeof x!=='string'))throw Error()
@@ -185,9 +194,9 @@ function Progress(){
  if(confirm('Replace progress, notes and projects with this backup?')){localStorage.setItem(key,JSON.stringify(data));location.reload()}
  }catch{notify('Could not restore this backup. Check the file and storage space.')}
  }
- return <><h2>Your progress</h2><div className="dashboard"><section className="card">{stages.map(m=><a className="listItem" key={m.idx} href={'#lesson/'+(m.items.find(l=>!s.done.includes(l.id))??m.items[0]).id}>{pad(m.idx+1)}<b className="grow">{m.title}</b>{count(s,m)} / 5<ChevronRight/></a>)}</section>
+ return <><h2>Your progress</h2><TrackLink/><div className="dashboard"><section className="card">{stages.map(m=><a className="listItem" key={m.idx} href={'#lesson/'+(m.items.find(l=>!s.done.includes(l.id))??m.items[0]).id}>{pad(m.idx+1)}<b className="grow">{m.title}</b>{count(s,m)} / 5<ChevronRight/></a>)}</section>
  <aside><Overview/><div className="card panel"><h3>Practice &amp; review</h3><p>{s.solved.length} problems solved · {lessons.filter(l=>s.answers[l.id]===l.answer).length} correct predictions</p>
- {lessons.filter(l=>s.answers[l.id]===l.wrong).map(l=><a className="ref" key={l.id} href={'#lesson/'+l.id}>{l.title}<ArrowRight/></a>)}</div>
+ {lessons.filter(l=>s.answers[l.id]!==undefined&&s.answers[l.id]!==l.answer).map(l=><a className="ref" key={l.id} href={'#lesson/'+l.id}>{l.title}<ArrowRight/></a>)}</div>
  <div className="card panel"><h3>On this device</h3><p>Save your progress, notes and code together.</p>
  <button className="btn" onClick={()=>saveFile('SharpTrail-'+date()+'.json',JSON.stringify(s))}><Download/>Back up</button> <label className="btn"><Upload/>Restore<input type="file" hidden accept=".json" onChange={e=>{restore(e.target.files[0]);e.target.value=''}}/></label></div>
  <Offline/></aside></div></>
@@ -207,10 +216,11 @@ function Offline(){
 function Dialog({title}){
  const {s,open}=useApp(),[q,set]=useState(''),saved=title!=='Search',ref=useRef()
  useEffect(()=>{ref.current.showModal()},[])
+ const related=saved?[]:teachingTopics.filter(t=>[t.title,t.what,t.syntax].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  const matches=lessons.filter(l=>saved?s.saved.includes(l.id):[l.title,l.scope,l.explain,stages[l.idx].title].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  return <dialog ref={ref} aria-label={title} onCancel={()=>open('')} onClick={e=>{if(e.target===ref.current)open('')}}><div className="panel"><div className="between"><h3>{title}</h3><button title="Close" onClick={()=>open('')}><X/></button></div>
- {!saved&&<input ref={el=>{if(el)el.autofocus=true}} placeholder="Search all 90 lessons…" value={q} onChange={e=>set(e.target.value)}/>}
- <div className="results">{matches.map(l=><a key={l.id} onClick={()=>open('')} className="listItem" href={'#lesson/'+l.id}>{pad(l.idx+1)}<b className="grow">{l.title}</b><ChevronRight/></a>)}{!matches.length&&<p>{saved?'Bookmark lessons to find them here.':'No lessons found.'}</p>}</div>
+ {!saved&&<input ref={el=>{if(el)el.autofocus=true}} placeholder="Search lessons and fundamentals…" value={q} onChange={e=>set(e.target.value)}/>}
+ <div className="results">{matches.map(l=><a key={l.id} onClick={()=>open('')} className="listItem" href={'#lesson/'+l.id}>{pad(l.idx+1)}<b className="grow">{l.title}</b><ChevronRight/></a>)}{related.map(t=><a key={t.id} className="listItem" onClick={()=>open('')} href={'#fundamentals/'+t.id}>C# <b className="grow">{t.title}</b><ChevronRight/></a>)}{!matches.length&&!related.length&&<p>{saved?'Bookmark lessons to find them here.':'No lessons found.'}</p>}</div>
  </div></dialog>
 }
 createRoot(document.getElementById('root')).render(<App/>)

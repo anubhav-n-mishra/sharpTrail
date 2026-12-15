@@ -1,0 +1,542 @@
+[
+  {
+    "trace": "Quotation marks delimit the string. WriteLine sends the characters between them to the console.",
+    "solution": "Add Console.WriteLine(\"Ada\"); on line two. An unmatched quote produces a string-literal diagnostic. Repair the first reported error before chasing later ones.",
+    "code": "Console.WriteLine(\"Hello, C#!\");\nConsole.WriteLine(\"Ada\");",
+    "answer": "Hello, C#!\nAda"
+  },
+  {
+    "trace": "Write leaves the cursor after Sharp. WriteLine appends Trail on that same line.",
+    "solution": "Use Console.Write(\"Sharp \"); followed by Console.WriteLine(\"Trail\");. Build checks syntax and types, while Run produces Sharp Trail.",
+    "code": "Console.Write(\"Sharp \");\nConsole.WriteLine(\"Trail\");",
+    "answer": "Sharp Trail"
+  },
+  {
+    "trace": "The two slashes turn the reassignment into a comment. The original value survives.",
+    "solution": "Remove // to print Rust. A single change to Language creates a different identifier and CS0103. Keep the spelling consistent.",
+    "code": "string language = \"C#\";\nlanguage = \"Rust\";\nConsole.WriteLine(language);",
+    "answer": "Rust"
+  },
+  {
+    "trace": "The first input line supplies Ada, so the null fallback stays unused.",
+    "solution": "Enter Sam for Hi, Sam! Clear the input to reach end of stream and get Hi, friend! An empty line is a distinct case.",
+    "code": "string name = Console.ReadLine() ?? \"friend\";\nConsole.WriteLine($\"Hi, {name}!\");",
+    "answer": "Hi, friend!"
+  },
+  {
+    "trace": "Assignment replaces the previous number of seats. Subtracting one from four leaves three.",
+    "solution": "Print seats first, then assign seats = seats - 2. You should see 4 followed by 2.",
+    "code": "int seats = 4;\nConsole.WriteLine(seats);\nseats = seats - 2;\nConsole.WriteLine(seats);",
+    "answer": "4\n2"
+  },
+  {
+    "trace": "The decimal suffix makes multiplication decimal arithmetic. F2 keeps both fractional digits.",
+    "solution": "Use const decimal price = 12.50m. Three units cost 37.50. A string cannot be assigned to an int without conversion.",
+    "code": "const decimal price = 12.50m;\nint count = 3;\nConsole.WriteLine($\"{price * count:F2}\");",
+    "answer": "37.50"
+  },
+  {
+    "trace": "Both operands are integers. The fractional part disappears before the result reaches mean.",
+    "solution": "Use (decimal)total / count for 2.5. Casting (total / count) still gives 2.",
+    "code": "int total = 2 + 3;\nint count = 2;\ndecimal mean = (decimal)total / count;\nConsole.WriteLine(mean);",
+    "answer": "2.5"
+  },
+  {
+    "trace": "F2 changes display precision without modifying the stored decimal.",
+    "solution": "Use F3 to show 7.500, then Console.WriteLine(amount); to see 7.5.",
+    "code": "decimal amount = 7.5m;\nConsole.WriteLine($\"Due {amount:F3}\");\nConsole.WriteLine(amount);",
+    "answer": "Due 7.500\n7.5"
+  },
+  {
+    "trace": "Equality satisfies >=, so exactly 100 qualifies.",
+    "solution": "99 fails and 101 qualifies under both operators. Only 100 flips when you use >.",
+    "code": "int total = 100;\nConsole.WriteLine(total > 100 ? \"Save\" : \"Full\");",
+    "answer": "Full"
+  },
+  {
+    "trace": "Null-conditional access skips Length for null. The fallback supplies -1.",
+    "solution": "An empty string has length 0 and a single space has length 1. Neither triggers the null fallback.",
+    "code": "string? note = \"\";\nConsole.WriteLine(note?.Length ?? -1);",
+    "answer": "0"
+  },
+  {
+    "trace": "The condition runs before every iteration. Four fails the test before printing.",
+    "solution": "Use for (int i = 5; i >= 1; i--) Console.Write(i); to produce 54321. Incrementing would move away from the stop condition.",
+    "code": "for (int i = 5; i >= 1; i--)\n{\n    Console.Write(i);\n}",
+    "answer": "54321"
+  },
+  {
+    "trace": "The end of a range is exclusive. The two interior values add to 20.",
+    "solution": "Use marks[^1] for 16 and string.Join(\", \", marks[..2]) for 4, 8. ^0 denotes the end boundary.",
+    "code": "int[] marks = [4, 8, 12, 16];\nConsole.WriteLine(marks[^1]);\nConsole.WriteLine(string.Join(\", \", marks[..2]));",
+    "answer": "16\n4, 8"
+  },
+  {
+    "trace": "Omitting price supplies 5. Three units cost 15.",
+    "solution": "Use Total(3, price: 7) for 21. Check count < 0 before multiplication and throw ArgumentOutOfRangeException for invalid counts.",
+    "code": "int Total(int count, int price = 5) => count < 0 ? throw new ArgumentOutOfRangeException(nameof(count)) : count * price;\nConsole.WriteLine(Total(3, price: 7));",
+    "answer": "21"
+  },
+  {
+    "trace": "Add mutates the shared list before the local parameter receives another reference.",
+    "solution": "Move items = new(); above items.Add. Only the new list receives Mina, so names.Count stays 0.",
+    "code": "var names = new List<string>();\nAdd(names);\nConsole.WriteLine(names.Count);\nvoid Add(List<string> items)\n{\n    items = new();\n    items.Add(\"Mina\");\n}",
+    "answer": "0"
+  },
+  {
+    "trace": "The trailing x prevents a complete integer parse. The false branch supplies -1.",
+    "solution": "Try 0 and -2, which parse successfully. 2147483648 exceeds Int32.MaxValue. Keep the success flag to distinguish a valid -1.",
+    "code": "string input = \"2147483648\";\nConsole.WriteLine(int.TryParse(input, out int n) ? n : -1);",
+    "answer": "-1"
+  },
+  {
+    "trace": "The second Borrow sees one outstanding loan and skips the increment.",
+    "solution": "Inside Book add public void Return() { if (Loans > 0) Loans--; }. Calling Return twice after Borrow leaves zero.",
+    "code": "var copy = new Book();\ncopy.Borrow();\ncopy.Borrow();\ncopy.Return();\ncopy.Return();\nConsole.WriteLine(copy.Loans);\nclass Book\n{\n    public int Loans { get; private set; }\n\n    public void Return()\n    {\n        if (Loans > 0)\n            Loans--;\n    }\n\n    public void Borrow()\n    {\n        if (Loans == 0)\n            Loans++;\n    }\n}",
+    "answer": "0"
+  },
+  {
+    "trace": "Seven passes the positive-days guard. Zero fails during construction.",
+    "solution": "Wrap new Loan(0) in try and catch ArgumentException with a message such as “Choose at least one day.”",
+    "code": "try\n{\n    Console.WriteLine(new Loan(0).Days);\n}\ncatch (ArgumentException)\n{\n    Console.WriteLine(\"Choose at least one day.\");\n}\n\nclass Loan(int days)\n{\n    public int Days { get; } = days > 0 ? days : throw new ArgumentException();\n}",
+    "answer": "Choose at least one day."
+  },
+  {
+    "trace": "The with expression makes a new instance with equal record data.",
+    "solution": "ReferenceEquals(a,b) returns False. Use a with { Id = 5 } and value equality also becomes False.",
+    "code": "var a = new Ticket(4);\nvar b = a with\n{\n    Id = 5\n};\nConsole.WriteLine(ReferenceEquals(a, b));\nConsole.WriteLine(a == b);\nrecord Ticket(int Id);",
+    "answer": "False\nFalse"
+  },
+  {
+    "trace": "The object behind IPolicy determines which Days implementation runs.",
+    "solution": "Add class Staff : IPolicy { public int Days() => 28; } and assign new Staff() to policy. The caller now prints 28.",
+    "code": "IPolicy policy = new Staff();\nConsole.WriteLine(policy.Days());\nclass Staff : IPolicy\n{\n    public int Days() => 28;\n}\n\ninterface IPolicy\n{\n    int Days();\n}\n\nclass Student : IPolicy\n{\n    public int Days() => 14;\n}",
+    "answer": "28"
+  },
+  {
+    "trace": "Zero matches the exact arm before the fallback.",
+    "solution": "Insert 1 => \"Tomorrow\" before the discard arm. Check -1, 0, 1 and 2 for Late, Today, Tomorrow and Upcoming.",
+    "code": "int days = 1;\nConsole.WriteLine(days switch\n{\n    < 0 => \"Late\",\n    0 => \"Today\",\n    1 => \"Tomorrow\",\n    _ => \"Upcoming\"\n});",
+    "answer": "Tomorrow"
+  },
+  {
+    "trace": "The array supplies the type argument and element zero supplies the value.",
+    "solution": "Call First(new[] { \"red\", \"blue\" }) for red. Guard items.Length == 0 and throw ArgumentException before indexing.",
+    "code": "T First<T>(T[] items) => items.Length == 0 ? throw new ArgumentException() : items[0];\nConsole.WriteLine(First(new[] { \"red\", \"blue\" }));",
+    "answer": "red"
+  },
+  {
+    "trace": "A set refuses a duplicate key and reports false.",
+    "solution": "Enqueue A twice into Queue<string> and add it twice to HashSet<string>. The counts are 2 and 1.",
+    "code": "var queue = new Queue<string>();\nvar set = new HashSet<string>();\nforeach (var id in new[]\n{\n    \"A\",\n    \"A\"\n}\n\n)\n{\n    queue.Enqueue(id);\n    set.Add(id);\n}\n\nConsole.WriteLine($\"{queue.Count} {set.Count}\");",
+    "answer": "2 1"
+  },
+  {
+    "trace": "The comparer treats SKU and sku as equal before insertion.",
+    "solution": "Use StringComparer.Ordinal to retain both spellings. The count becomes 2.",
+    "code": "var ids = new HashSet<string>(StringComparer.Ordinal);\nids.Add(\"SKU\");\nids.Add(\"sku\");\nConsole.WriteLine(ids.Count);",
+    "answer": "2"
+  },
+  {
+    "trace": "The second 5 is the first failed insertion. break ends the scan.",
+    "solution": "Track a second set named reported. Print when !seen.Add(n) && reported.Add(n). Without break, the order is 5 then 3.",
+    "code": "var seen = new HashSet<int>();\nvar reported = new HashSet<int>();\nforeach (int n in new[]\n{\n    3,\n    5,\n    5,\n    3,\n    5\n}\n\n)\n    if (!seen.Add(n) && reported.Add(n))\n        Console.Write(n);",
+    "answer": "53"
+  },
+  {
+    "trace": "A queue removes the oldest pending item.",
+    "solution": "Use Stack<int>, Push(1), Push(2) and Pop(). The newest item, 2, comes out first.",
+    "code": "var stack = new Stack<int>();\nstack.Push(1);\nstack.Push(2);\nConsole.WriteLine(stack.Pop());",
+    "answer": "2"
+  },
+  {
+    "trace": "The closure reads rate when invoked, after the change to 3.",
+    "solution": "Assign int snapshot = rate before constructing the delegate. Use n => n * snapshot to return 8 even after rate changes.",
+    "code": "int rate = 2;\nint snapshot = rate;\nFunc<int, int> cost = n => n * snapshot;\nrate = 3;\nConsole.WriteLine(cost(4));",
+    "answer": "8"
+  },
+  {
+    "trace": "The first invocation reaches Print. The subscription is gone during the second.",
+    "solution": "Register a second handler with +=, remove Print with -=, then ring again. Only the second handler runs on the last call.",
+    "code": "var bell = new Bell();\nbell.Ring += Print;\nbell.Ring += Extra;\nbell.Sound();\nbell.Ring -= Print;\nbell.Sound();\nvoid Extra() => Console.Write(\"!\");\nvoid Print() => Console.Write(\"Ding\");\nclass Bell\n{\n    public event Action? Ring;\n    public void Sound() => Ring?.Invoke();\n}",
+    "answer": "Ding!!"
+  },
+  {
+    "trace": "Where is deferred. Counting after Add sees both 2 and 3.",
+    "solution": "Append .ToList() to Where before adding 3. The snapshot contains only 2 and has count 1.",
+    "code": "var scores = new List<int>\n{\n    1,\n    2\n};\nvar high = scores.Where(n => n > 1).ToList();\nscores.Add(3);\nConsole.WriteLine(high.Count());",
+    "answer": "1"
+  },
+  {
+    "trace": "The even numbers are 2 and 4. Their squares sum to 20.",
+    "solution": "Filter with x % 2 != 0. The squares of 1 and 3 sum to 10.",
+    "code": "int[] values = [1, 2, 3, 4];\nConsole.WriteLine(values.Where(x => x % 2 != 0).Select(x => x * x).Sum());",
+    "answer": "10"
+  },
+  {
+    "trace": "The body represents a comparison as data. Inspecting NodeType does not invoke it.",
+    "solution": "Use var check = test.Compile();. check(1) returns False and check(3) returns True.",
+    "code": "using System.Linq.Expressions;\n\nExpression<Func<int, bool>> test = x => x > 2;\nvar check = test.Compile();\nConsole.WriteLine(check(1));\nConsole.WriteLine(check(3));",
+    "answer": "False\nTrue"
+  },
+  {
+    "trace": "The first read consumes red. The next read returns blue.",
+    "solution": "Use reader.ReadLine() ?? \"end\" on a third read. End of stream produces null and the fallback prints end.",
+    "code": "using var reader = new StringReader(\"red\\nblue\");\nreader.ReadLine();\nConsole.WriteLine(reader.ReadLine());\nConsole.WriteLine(reader.ReadLine() ?? \"end\");",
+    "answer": "blue\nend"
+  },
+  {
+    "trace": "Default serialization preserves the capital I in Id.",
+    "solution": "Pass new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase } as the second argument. The key becomes id.",
+    "code": "using System.Text.Json;\n\nvar text = JsonSerializer.Serialize(new { Id = 7 }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });\nConsole.WriteLine(text);",
+    "answer": "{\"id\":7}"
+  },
+  {
+    "trace": "Yesterday is earlier than today, so the strict comparison succeeds.",
+    "solution": "Set due = today. The result becomes False. Decide explicitly whether a due date is inclusive.",
+    "code": "var today = new DateOnly(2026, 12, 13);\nvar due = today;\nConsole.WriteLine(due < today);",
+    "answer": "False"
+  },
+  {
+    "trace": "Trimming whitespace keeps the empty middle entry.",
+    "solution": "Combine StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries to obtain two fields.",
+    "code": "var fields = \"A,, B\".Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);\nConsole.WriteLine(fields.Length);",
+    "answer": "2"
+  },
+  {
+    "trace": "Parsing fails, so the conditional assignment leaves 42 intact.",
+    "solution": "Use int.TryParse(text, out var next) && next >= 0. Check -1 and 0 to distinguish parsing from validation.",
+    "code": "int saved = 42;\nif (int.TryParse(\"-1\", out var next) && next >= 0)\n    saved = next;\nConsole.WriteLine(saved);",
+    "answer": "42"
+  },
+  {
+    "trace": "Await resumes the method after the delay and retrieves the returned six.",
+    "solution": "Print start before await and end after it inside ReadAsync. The order is start, end, 6.",
+    "code": "async Task<int> ReadAsync()\n{\n    Console.WriteLine(\"start\");\n    await Task.Delay(1);\n    Console.WriteLine(\"end\");\n    return 6;\n}\n\nConsole.WriteLine(await ReadAsync());",
+    "answer": "start\nend\n6"
+  },
+  {
+    "trace": "WhenAll returns an array in input order, even when jobs finish out of order.",
+    "solution": "Reverse the array before WhenAll. The first result becomes 3.",
+    "code": "var jobs = new[]\n{\n    Task.FromResult(8),\n    Task.FromResult(3)\n};\nvar results = await Task.WhenAll(jobs.Reverse());\nConsole.WriteLine(results[0]);",
+    "answer": "3"
+  },
+  {
+    "trace": "Each atomic increment returns the new count. The second one returns 2.",
+    "solution": "Store the return in a local, then print it and count. Both are 2 in this sequential run. Other writers can change count later.",
+    "code": "int count = 0;\nInterlocked.Increment(ref count);\nint updated = Interlocked.Increment(ref count);\nConsole.WriteLine(updated);\nConsole.WriteLine(count);",
+    "answer": "2\n2"
+  },
+  {
+    "trace": "The single available slot already holds 4. TryWrite cannot immediately add 5.",
+    "solution": "Call items.Reader.TryRead(out var value) before the second write. It removes 4 and the second write returns True.",
+    "code": "using System.Threading.Channels;\n\nvar items = Channel.CreateBounded<int>(1);\nitems.Writer.TryWrite(4);\nitems.Reader.TryRead(out var value);\nConsole.WriteLine(items.Writer.TryWrite(5));",
+    "answer": "True"
+  },
+  {
+    "trace": "Two full groups consume eight values, leaving two in the last group.",
+    "solution": "Use batches.Count() for 3. Integer division alone would miss the partial batch.",
+    "code": "var batches = Enumerable.Range(1, 10).Chunk(4);\nConsole.WriteLine(batches.Count());",
+    "answer": "3"
+  },
+  {
+    "trace": "The compiler binds the extension syntax to a static method receiving 5.",
+    "solution": "Add public static bool IsEven(this int n) => n % 2 == 0; inside Numbers. 5.IsEven() returns False.",
+    "code": "Console.WriteLine(5.IsEven());\nstatic class Numbers\n{\n    public static bool IsEven(this int n) => n % 2 == 0;\n}",
+    "answer": "False"
+  },
+  {
+    "trace": "The reflected property describes Length. Its declared type is Int32.",
+    "solution": "Print property?.Name for Length. PropertyType.Name describes the returned value type instead.",
+    "code": "var property = typeof(string).GetProperty(nameof(string.Length));\nConsole.WriteLine(property?.Name);",
+    "answer": "Length"
+  },
+  {
+    "trace": "Leaving the using block disposes the handle between the two writes.",
+    "solution": "Use using var item = new Handle(); before the two writes. Disposal moves to scope exit, giving ABD.",
+    "code": "using var item = new Handle();\nConsole.Write(\"A\");\nConsole.Write(\"B\");\nclass Handle : IDisposable\n{\n    public void Dispose() => Console.Write(\"D\");\n}",
+    "answer": "ABD"
+  },
+  {
+    "trace": "The span views storage starting at index 1. Its element zero writes through to the array.",
+    "solution": "Replace the view with int[] view = values[1..];. This copies elements, so values[1] remains 2.",
+    "code": "int[] values = [1, 2, 3];\nint[] view = values[1..];\nview[0] = 9;\nConsole.WriteLine(values[1]);",
+    "answer": "2"
+  },
+  {
+    "trace": "SharpTrail executes inside a browser worker. The runtime reports that platform.",
+    "solution": "Export the project and run dotnet run in a desktop terminal. A normal desktop runtime returns False.",
+    "code": "Console.WriteLine(OperatingSystem.IsBrowser() ? \"Browser\" : \"Desktop or server\");",
+    "answer": "Browser"
+  },
+  {
+    "trace": "String belongs to the runtime assembly. Program belongs to your compiled application.",
+    "solution": "Open SharpTrail.csproj and find net10.0. Create a sibling library with dotnet new classlib -o ../Core and add it with dotnet add reference ../Core.",
+    "code": "Console.WriteLine(typeof(Program).Assembly == typeof(List<int>).Assembly);",
+    "answer": "False"
+  },
+  {
+    "trace": "Version compares numeric components. Minor 10 is larger than 9.",
+    "solution": "Compare \"2.10\" and \"2.9\" with string.CompareOrdinal. Digit 1 sorts before 9 and reverses the intended order.",
+    "code": "Console.WriteLine(string.CompareOrdinal(\"2.10\", \"2.9\") > 0);",
+    "answer": "False"
+  },
+  {
+    "trace": "The supplied rule removes a fixed five from fifty.",
+    "solution": "Pass n => n * 0.10m. Both rules give 45 for 50. Test 100 to distinguish the percentage result 90 from 95.",
+    "code": "decimal Pay(decimal n, Func<decimal, decimal> discount) => n - discount(n);\nConsole.WriteLine(Pay(100, n => n * 0.10m));",
+    "answer": "90.00"
+  },
+  {
+    "trace": "The strict comparison excludes 100, so the assertion expecting eligibility fails.",
+    "solution": "Use total >= 100. Assert false at 99 and true at both 100 and 101.",
+    "code": "bool Eligible(int total) => total >= 100;\nforeach (int x in new[]\n{\n    99,\n    100,\n    101\n}\n\n)\n    Console.WriteLine(Eligible(x));",
+    "answer": "False\nTrue\nTrue"
+  },
+  {
+    "trace": "Only equality distinguishes the two predicates.",
+    "solution": "Print cases.Where(x => (x > 100) != (x >= 100)) with string.Join. A precise commit message is “Include total 100 in eligibility.”",
+    "code": "int[] cases = [99, 100, 101];\nConsole.WriteLine(string.Join(\",\", cases.Where(x => (x > 100) != (x >= 100))));",
+    "answer": "100"
+  },
+  {
+    "trace": "The tuple key includes warehouse and product, so the second warehouse creates a distinct entry.",
+    "solution": "Adding (1,5) again returns False. Use UNIQUE (Warehouse, Product) in the database.",
+    "code": "var stock = new HashSet<(int Warehouse, int Product)>\n{\n    (1, 5)\n};\nConsole.WriteLine(stock.Add((1, 5)));",
+    "answer": "False"
+  },
+  {
+    "trace": "GroupJoin preserves products even when no sales match.",
+    "solution": "Add product 3. Use SELECT p.Id, COUNT(s.Id) FROM Products p LEFT JOIN Sales s ON s.ProductId=p.Id GROUP BY p.Id. The counts are 2, 0 and 0.",
+    "code": "int[] products = [1, 2, 3];\nint[] sales = [1, 1];\nvar counts = products.GroupJoin(sales, p => p, s => s, (p, g) => g.Count());\nConsole.WriteLine(string.Join(\",\", counts));",
+    "answer": "2,0,0"
+  },
+  {
+    "trace": "The score ties, so the smaller ID wins.",
+    "solution": "Use ROW_NUMBER() OVER (ORDER BY Score DESC, Id ASC). A unique final key makes ties deterministic.",
+    "code": "var scores = new[]\n{\n    (Id: 2, Score: 9),\n    (Id: 1, Score: 9)\n};\nforeach (var row in scores.OrderByDescending(s => s.Score).ThenBy(s => s.Id))\n    Console.WriteLine(row.Id);",
+    "answer": "1\n2"
+  },
+  {
+    "trace": "Both copies start at five. The second stale write replaces the first change.",
+    "solution": "Subtract one from the current stock of three to get two. In two local sessions read before either write, then compare stale updates with atomic decrements.",
+    "code": "int stock = 5;\nint first = stock, second = stock;\nstock = first - 2;\nstock = stock - 1;\nConsole.WriteLine(stock);",
+    "answer": "2"
+  },
+  {
+    "trace": "An unrecognized sort option takes the fixed fallback.",
+    "solution": "Add \"name\" => \"ProductName\" before the discard arm. Map each option to a known column.",
+    "code": "string sort = \"name\";\nConsole.WriteLine(sort switch\n{\n    \"price\" => \"UnitPrice\",\n    \"name\" => \"ProductName\",\n    _ => \"Id\"\n});",
+    "answer": "ProductName"
+  },
+  {
+    "trace": "OrderId is a reference to the parent row. Multiple lines may share it.",
+    "solution": "Define record Order(int Id); and use Id as the primary key. An order line needs its own identity within or across orders.",
+    "code": "var order = new Order(42);\nvar line = new OrderLine(42, 3);\nConsole.WriteLine(order.Id == line.OrderId);\nrecord Order(int Id);\nrecord OrderLine(int OrderId, int Quantity);",
+    "answer": "True"
+  },
+  {
+    "trace": "Both lookups return the same object stored at key 1.",
+    "solution": "ReferenceEquals(map[1], new object()) is False. Equivalent data alone cannot establish instance identity.",
+    "code": "var map = new Dictionary<int, object>\n{\n    [1] = new object ()\n};\nConsole.WriteLine(ReferenceEquals(map[1], new object ()));",
+    "answer": "False"
+  },
+  {
+    "trace": "Skipping ten places the first returned row at 11.",
+    "solution": "For page 3 at size 5, skip (3 - 1) * 5 and take five. The result spans 11 through 15.",
+    "code": "var rows = Enumerable.Range(1, 100).OrderBy(x => x).Skip((3 - 1) * 5).Take(5);\nConsole.WriteLine(string.Join(\",\", rows));",
+    "answer": "11,12,13,14,15"
+  },
+  {
+    "trace": "The saved token differs from the observed token, so a write risks overwriting another change.",
+    "solution": "Set current = 4 and expect Save. Load a row in two contexts, save one, then verify the stale context reports a concurrency conflict.",
+    "code": "int original = 4, current = 4;\nConsole.WriteLine(original == current ? \"Save\" : \"Conflict\");",
+    "answer": "Save"
+  },
+  {
+    "trace": "The missing replacement name falls back to the existing value.",
+    "solution": "Supply \"Bea\" and expect Bea. Before rollback, preserve new data, verify old readers, backfill old columns and test the reverse migration on a copy.",
+    "code": "string? newName = \"Bea\";\nstring oldName = \"Ada\";\nConsole.WriteLine(newName ?? oldName);",
+    "answer": "Bea"
+  },
+  {
+    "trace": "AbsolutePath excludes both authority and query.",
+    "solution": "Print url.Host and url.Query separately. The values are example.org and ?page=2.",
+    "code": "var url = new Uri(\"https://example.org/orders?page=2\");\nConsole.WriteLine(url.Host);\nConsole.WriteLine(url.Query);",
+    "answer": "example.org\n?page=2"
+  },
+  {
+    "trace": "The wrapper writes before and after invoking the supplied operation.",
+    "solution": "Remove next() to see AC. An early validation failure can end the request before downstream work.",
+    "code": "void Wrap(Action next)\n{\n    Console.Write(\"A\");\n    Console.Write(\"C\");\n}\n\nWrap(() => Console.Write(\"B\"));",
+    "answer": "AC"
+  },
+  {
+    "trace": "Zero fails the strictly positive rule.",
+    "solution": "Create(1) returns 201. In an ASP.NET Core project, map POST /orders to validation followed by creation or a 400 response.",
+    "code": "int Create(int quantity) => quantity > 0 ? 201 : 400;\nConsole.WriteLine(Create(1));",
+    "answer": "201"
+  },
+  {
+    "trace": "Key 9 is absent, so the lookup selects the missing-resource status.",
+    "solution": "Use key 7 to obtain 200. For the same inputs, check both a minimal endpoint and a controller action for identical status and body.",
+    "code": "var users = new Dictionary<int, string>\n{\n    [7] = \"Ada\"\n};\nConsole.WriteLine(users.ContainsKey(7) ? 200 : 404);",
+    "answer": "200"
+  },
+  {
+    "trace": "The projection selects only Name before serialization, so InternalId never enters the response.",
+    "solution": "Serialize new { user.Name, DisplayName = user.Name }. With default settings the additional JSON key is DisplayName.",
+    "code": "using System.Text.Json;\n\nvar user = new\n{\n    Name = \"Ada\",\n    InternalId = 5\n};\nvar json = JsonSerializer.Serialize(new { user.Name, DisplayName = user.Name });\nConsole.WriteLine(json);",
+    "answer": "{\"Name\":\"Ada\",\"DisplayName\":\"Ada\"}"
+  },
+  {
+    "trace": "The caller is signed in but lacks permission, so the second branch returns 403.",
+    "solution": "Check signed-out for 401, authenticated without the permission for 403, and authenticated with the permission for 200.",
+    "code": "int Status(bool signedIn, bool canShip) => !signedIn ? 401 : !canShip ? 403 : 200;\nConsole.WriteLine(Status(false, false));\nConsole.WriteLine(Status(true, false));\nConsole.WriteLine(Status(true, true));",
+    "answer": "401\n403\n200"
+  },
+  {
+    "trace": "A billing audience does not match the expected orders audience.",
+    "solution": "Even with the right audience, verify issuer, signature, expiry and the permission required for this operation.",
+    "code": "string expected = \"orders\";\nstring audience = \"orders\";\nConsole.WriteLine(audience == expected);",
+    "answer": "True"
+  },
+  {
+    "trace": "A matching owner identifier cannot compensate for a different tenant.",
+    "solution": "Set the order to (Tenant:1, Owner:8). The tenant matches, but the owner check still denies access.",
+    "code": "var caller = (Tenant: 1, User: 7);\nvar order = (Tenant: 1, Owner: 8);\nConsole.WriteLine(caller.Tenant == order.Tenant && caller.User == order.Owner);",
+    "answer": "False"
+  },
+  {
+    "trace": "A single accented character can use multiple UTF-8 bytes.",
+    "solution": "Compare \"é\".Length (1) to its UTF-8 byte count (2). Enforce a byte budget with Encoding.UTF8.GetByteCount.",
+    "code": "using System.Text;\n\nConsole.WriteLine(\"é\".Length);\nConsole.WriteLine(Encoding.UTF8.GetByteCount(\"é\"));",
+    "answer": "1\n2"
+  },
+  {
+    "trace": "Denied work skips the decrement. State remains unchanged.",
+    "solution": "Assert both the denial result and count == 3. A status-only test would miss an accidental mutation.",
+    "code": "int count = 3;\nbool permitted = false;\nif (permitted)\n    count--;\nint status = permitted ? 200 : 403;\nConsole.WriteLine(status == 403 && count == 3);",
+    "answer": "True"
+  },
+  {
+    "trace": "The trailing slash makes api a directory when resolving the relative path.",
+    "solution": "Remove the trailing slash. The relative segment replaces api, giving /stock.",
+    "code": "var root = new Uri(\"https://example.org/api\");\nConsole.WriteLine(new Uri(root, \"stock\").AbsolutePath);",
+    "answer": "/stock"
+  },
+  {
+    "trace": "Only two IDs are distinct, even though three requests arrive.",
+    "solution": "Key a dictionary by (caller, id) and store a payload fingerprint and response. Reject a repeat with different content.",
+    "code": "var keys = new HashSet<(int, string)>();\nkeys.Add((1, \"a\"));\nkeys.Add((1, \"a\"));\nkeys.Add((2, \"a\"));\nConsole.WriteLine(keys.Count);",
+    "answer": "2"
+  },
+  {
+    "trace": "Cancel marks the token source immediately. Workers still have to observe the signal.",
+    "solution": "Before fetching more work, call stop.Token.ThrowIfCancellationRequested() and handle cancellation at the worker boundary.",
+    "code": "using var stop = new CancellationTokenSource();\nstop.Cancel();\ntry\n{\n    stop.Token.ThrowIfCancellationRequested();\n}\ncatch (OperationCanceledException)\n{\n    Console.WriteLine(\"Cancelled\");\n}",
+    "answer": "Cancelled"
+  },
+  {
+    "trace": "The first tuple element scopes the cached value to a tenant.",
+    "solution": "Add cache[(2,3)] = \"B\" and remove (1,3). Verify the second tenant still reads B.",
+    "code": "var cache = new Dictionary<(int, int), string>\n{\n    [(1, 3)] = \"A\"\n};\ncache[(2, 3)] = \"B\";\ncache.Remove((1, 3));\nConsole.WriteLine(cache[(2, 3)]);",
+    "answer": "B"
+  },
+  {
+    "trace": "When used equals quota, no request slots remain.",
+    "solution": "Define a fixed UTC minute window. Reset on the first request in a new window and update the count atomically.",
+    "code": "int used = 0, quota = 3;\nConsole.WriteLine(used < quota ? 200 : 429);",
+    "answer": "200"
+  },
+  {
+    "trace": "The first reservation consumes the only unit. The second cannot succeed.",
+    "solution": "For this one-unit model add public bool Release() { if (available == 1) return false; available++; return true; }. Verify True then False.",
+    "code": "var stock = new Stock();\nstock.TryReserve();\nConsole.WriteLine(stock.Release());\nConsole.WriteLine(stock.Release());\nclass Stock\n{\n    int available = 1;\n    public bool Release()\n    {\n        if (available == 1)\n            return false;\n        available++;\n        return true;\n    }\n\n    public bool TryReserve()\n    {\n        if (available == 0)\n            return false;\n        available--;\n        return true;\n    }\n}",
+    "answer": "True\nFalse"
+  },
+  {
+    "trace": "The serializer reads Id and ignores the unknown Color field under default options.",
+    "solution": "Remove Id and observe the default integer value. Require a positive identifier or mark the member required when absence is invalid.",
+    "code": "using System.Text.Json;\n\nvar item = JsonSerializer.Deserialize<Item>(\"\"\"{\"Color\":\"red\"}\"\"\");\nConsole.WriteLine(item?.Id);\nrecord Item(int Id);",
+    "answer": "0"
+  },
+  {
+    "trace": "Three deliveries contain only two unique IDs, leaving one duplicate.",
+    "solution": "Group by ID and count each group. x has two attempts and y has one. After three failed attempts, move the message to a review queue.",
+    "code": "string[] deliveries = [\"x\", \"x\", \"y\"];\nforeach (var group in deliveries.GroupBy(id => id))\n    Console.WriteLine($\"{group.Key}: {group.Count()}\");",
+    "answer": "x: 2\ny: 1"
+  },
+  {
+    "trace": "The set permits only one credit for the same ID in this process.",
+    "solution": "Persist message ID and balance change in the same transaction with a unique constraint. An in-memory set disappears at restart.",
+    "code": "var handled = new HashSet<int>();\nint credits = 0;\nforeach (int id in new[]\n{\n    7,\n    7\n}\n\n)\n    if (new HashSet<int>().Add(id))\n        credits += 5;\nConsole.WriteLine(credits);",
+    "answer": "10"
+  },
+  {
+    "trace": "The projection has reached version seven while the write side is at nine.",
+    "solution": "For read-after-write, read the primary or wait for version nine with a timeout and a documented fallback.",
+    "code": "int written = 9, projected = 9;\nConsole.WriteLine(written - projected);",
+    "answer": "0"
+  },
+  {
+    "trace": "The port setting is null. The fallback supplies the text 8080.",
+    "solution": "Set port to \"9090\". Parse with int.TryParse and require a value from 1 through 65535 for this service.",
+    "code": "string? port = \"9090\";\nConsole.WriteLine(int.TryParse(port, out int n) && n >= 1 && n <= 65535 ? n : 8080);",
+    "answer": "9090"
+  },
+  {
+    "trace": "The permission list contains read only. Asking for a write returns false.",
+    "solution": "Create a read role with blob.read and a separate writer role with blob.write. Test each action explicitly.",
+    "code": "string[] grants = [\"blob.write\"];\nConsole.WriteLine(grants.Contains(\"blob.write\"));",
+    "answer": "True"
+  },
+  {
+    "trace": "All needs every element to be true. One failed check stops deployment.",
+    "solution": "Use checks.Length > 0 && checks.All(x => x). All alone returns true for an empty sequence.",
+    "code": "bool[] checks = [];\nConsole.WriteLine(checks.Length > 0 && checks.All(x => x) ? \"Deploy\" : \"Stop\");",
+    "answer": "Stop"
+  },
+  {
+    "trace": "Ceiling places the nearest-rank p95 at position five of five.",
+    "solution": "Use sorted.Average() for 25.8. The single 75 dominates p95 in this small sample and also raises the mean.",
+    "code": "int[] sorted = [10, 12, 14, 18, 75];\nConsole.WriteLine(sorted.Average());",
+    "answer": "25.8"
+  },
+  {
+    "trace": "Multiplying by decimal 100 before dividing keeps fractional precision.",
+    "solution": "Return a missing metric when requests == 0. With positive traffic and zero failures the measured rate is zero percent.",
+    "code": "int errors = 0, requests = 0;\nConsole.WriteLine(requests == 0 ? \"Missing\" : (100m * errors / requests).ToString());",
+    "answer": "Missing"
+  },
+  {
+    "trace": "The runtime invokes static Main as the entry point.",
+    "solution": "Replace the type and method wrapper with Console.WriteLine(\"Ready\");. The compiler supplies the entry point.",
+    "code": "Console.WriteLine(\"Ready\");",
+    "answer": "Ready"
+  },
+  {
+    "trace": "The spread element contributes two values, then 3 adds a third.",
+    "solution": "Use int[] all = new int[] { start[0], start[1], 3 };. This explicit version assumes exactly two inputs.",
+    "code": "int[] start = [1, 2];\nint[] all = new int[]\n{\n    start[0],\n    start[1],\n    3\n};\nConsole.WriteLine(all.Length);",
+    "answer": "3"
+  },
+  {
+    "trace": "Conditional assignment skips the right-hand increment because box is null.",
+    "solution": "Initialize box with new Box(). The assignment now runs and count becomes 1.",
+    "code": "Box? box = new Box();\nint count = 0;\nbox?.Value = ++count;\nConsole.WriteLine(count);\nclass Box\n{\n    public int Value { get; set; }\n}",
+    "answer": "1"
+  },
+  {
+    "trace": "Pattern matching selects Missing before the fallback.",
+    "solution": "Use new Found(\"Ada\") and expect Ada. The newer union syntax belongs in a separate .NET 11 project. Compare how each compiler treats missing cases.",
+    "code": "object result = new Found(\"Ada\");\nConsole.WriteLine(result switch\n{\n    Found f => f.Name,\n    Missing => \"Absent\",\n    _ => \"Other\"\n});\nrecord Found(string Name);\nrecord Missing;",
+    "answer": "Ada"
+  },
+  {
+    "trace": "SequenceEqual checks both status values and their order.",
+    "solution": "Change the second status from 404 to 200. The missing-resource contract fails. Add a focused test that expects 404 for an unknown ID.",
+    "code": "int[] before = [200, 404, 400];\nint[] after = [200, 200, 400];\nConsole.WriteLine(before.SequenceEqual(after));",
+    "answer": "False"
+  }
+]
